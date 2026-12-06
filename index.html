@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Create Belarus Town!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12181f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Belarus Town">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#12181f;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative}
+#game{width:100%;height:100%;display:block;touch-action:none}
+#nameInput{position:absolute;left:12.963%;top:44.271%;width:74.074%;height:6.25%;box-sizing:border-box;border:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;padding:0;margin:0;display:none;-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="game"></canvas>
+<input id="nameInput" type="text" maxlength="18" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Название поселения">
+</div>
+<script>
+const ALL_QUESTIONS = [
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Сколько территории занимают леса в Беларуси?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"25%",
+"40%",
+"55%",
+"62%"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "В каком городе находится географический центр Европы?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Минск",
+"Витебск",
+"Полоцк",
+"Новогрудок"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Самая высокая точка Беларуси — Дзержинская гора. Какова её высота?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"280 метров",
+"345 метров",
+"412 метров",
+"510 метров"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какое озеро является самым большим в Беларуси?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Освейское",
+"Свитязь",
+"Нарочь",
+"Дривяты"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какое дерево занимает 50% белорусских лесов?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Берёза",
+"Ель",
+"Сосна",
+"Дуб"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какой национальный парк является старейшим заповедным лесом в Европе и включён в список ЮНЕСКО?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Нарочанский",
+"Беловежская пуща",
+"Браславские озёра",
+"Припятский"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какой лесной зверь является главным природным символом Беларуси?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Лось",
+"Рысь",
+"Зубр",
+"Бобр"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какое верховое болото является крупнейшим в Европе и носит название «Лёгкие Европы»?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Ольманские болота",
+"Ельня",
+"Споровское",
+"Дикое"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какой лагерь смерти, построенный нацистами на территории Беларуси, занимает 4-е место по числу жертв?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Озаричи",
+"Малый Тростенец",
+"Колдычево",
+"Шталаг-352"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какая река является самой длинной из протекающих по территории Беларуси?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Неман",
+"Западная Двина",
+"Днепр",
+"Припять"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Сколько областей входит в состав Республики Беларусь?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"5",
+"6",
+"7",
+"8"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какой областной центр Беларуси является самым древним?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Гродно",
+"Брест",
+"Витебск",
+"Могилёв"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какая крупная река, протекающая через Гродно, впадает в Балтийский бассейн?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Березина",
+"Неман",
+"Сож",
+"Буг"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Как называются обширные болотистые низменности на юге Беларуси?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Поозерье",
+"Полесье",
+"Поднепровье",
+"Понеманье"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какое дерево занимает 2-е место по распространённости в Беларуси (23% площади лесов)?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Ольха",
+"Осина",
+"Берёза",
+"Ель"
+],
+"correctIndex": 2
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какой район Беларуси славится своими многочисленными живописными озёрами?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Полоцкий",
+"Браславский",
+"Пинский",
+"Мозырский"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какой единственный в мире заповедник был создан в Беларуси в 1988 году для изучения последствий аварии на ЧАЭС?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Березинский биосферный",
+"Полесский радиационно-экологический",
+"Налибокский заказник",
+"Припятский парк"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какое озеро в Беларуси является самым глубоким (53,7 метра)?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Нарочь",
+"Долгое",
+"Снуды",
+"Селява"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "С каким количеством государств граничит Беларусь?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"4",
+"5",
+"6",
+"7"
+],
+"correctIndex": 1
+},
+{
+"category": "GEOGRAPHY_FORESTS",
+"prompt": "Какое единственное сооружение удостоилось звания, аналогичного «Городу-Герою»?",
+"subInfo": "",
+"mediaPath": "",
+"options": [
+"Линия Сталина",
+"Брестская крепость",
+"Хатынь",
+"Курган Славы"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«А хто там ідзе, а хто там ідзе\nУ агромністай такой грамадзе? — Беларусы.»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Якуб Колас — «Новая зямля»",
+"Янка Купала — «А хто там ідзе?»",
+"Максім Багдановіч — «Пагоня»",
+"Францішак Багушэвіч — «Мая дудка»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Мой родны кут, як ты мне мілы!..\nЗабыць цябе не маю сілы!»",
+"subInfo": "Угадайте автора и поэму (отрывок):",
+"mediaPath": "",
+"options": [
+"Якуб Колас — «Новая зямля»",
+"Уладзімір Караткевіч — «Беларуская песня»",
+"Ніл Гілевіч — «Вы шуміце, бярозы»",
+"Рыгор Барадулін — «Трэба дома бываць часцей»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Толькі ў сэрцы трывожным пачую\nЗа краіну радзімую жах,\nЎспомню Вострую Браму святую...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Янка Купала — «Спадчына»",
+"Максім Багдановіч — «Пагоня»",
+"Адам Міцкевіч — «Пан Тадэвуш»",
+"Ларыса Геніюш — «Не прадаецца хата бацькоў»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Ад родных ніў, ад роднай хаты\nУ панскі двор дзеля красы\nЯны, бяздольныя, узяты...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Максім Багдановіч — «Слуцкія ткачыхі»",
+"Янка Купала — «Бандароўна»",
+"Максім Танк — «Шчасце»",
+"Аркадзь Куляшоў — «Алеся»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Зорка Венера ўзышла над зямлёю,\nСветлыя згадкі з сабой прывяла...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Яўгенія Янішчыц — «Ты пакліч мяне»",
+"Максім Багдановіч — «Зорка Венера»",
+"Генадзь Бураўкін — «Калыханка»",
+"Анатоль Сыс — «Маналёг»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Дзе мой край? Там, дзе вечную песню пяе Белавежа,\nТам, дзе Нёман на захадзе помніць варожую кроў...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Уладзімір Караткевіч — «Беларуская песня»",
+"Пімен Панчанка — «Родная мова»",
+"Якуб Колас — «Сымон-музыка»",
+"Алесь Разанаў — «Зномы»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Быў. Ёсць. Буду.\nТаму, што заўжды, як пракляты,\nЖыву бяздоннай трывогай...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Рыгор Барадулін — «Трэба дома бываць часцей»",
+"Уладзімір Караткевіч — «Быў. Ёсць. Буду.»",
+"Максім Танк — «Шчасце»",
+"Кандрат Крапіва — «Дыпламаваны баран»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Трэба дома бываць часцей,\nТрэба дома бываць не госцем,\nКаб душою не ачарсцвець...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Ніл Гілевіч — «Вы шуміце, бярозы»",
+"Рыгор Барадулін — «Трэба дома бываць часцей»",
+"Янка Купала — «Мой дом»",
+"Ларыса Геніюш — «Не прадаецца хата бацькоў»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Вы шуміце, шуміце\nНада мною, бярозы,\nАсыпайце, мілуйце ціхай ласкай зямлю.»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Ніл Гілевіч — «Вы шуміце, шуміце нада мною, бярозы...»",
+"Аркадзь Куляшоў — «Алеся»",
+"Якуб Колас — «Новая зямля»",
+"Генадзь Бураўкін — «Калыханка»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Кажуць, мова мая аджывае\nВек свой ціхі: ёй знікнуць пара.\nДля мяне ж яна вечна жывая...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Францішак Багушэвіч — «Мая дудка»",
+"Пімен Панчанка — «Родная мова»",
+"Максім Багдановіч — «Пагоня»",
+"Анатоль Сыс — «Маналёг»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Ты пакліч мяне. Пазаві.\nТам заблудзімся ў травах росных.\nПачынаецца ўсё з любві...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Ларыса Геніюш — «Не прадаецца хата бацькоў»",
+"Яўгенія Янішчыц — «Ты пакліч мяне. Пазаві...»",
+"Максім Багдановіч — «Зорка Венера»",
+"Уладзімір Караткевіч — «Беларуская песня»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Зразумець мяне можа не кожны,\nДы баліць маё сэрца даўно —\nНе прадаецца хата бацькоў...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Ларыса Геніюш — «Не прадаецца хата бацькоў»",
+"Яўгенія Янішчыц — «Ты пакліч мяне»",
+"Рыгор Барадулін — «Трэба дома бываць часцей»",
+"Янка Купала — «А хто там ідзе?»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Не пакідайце ж мовы нашай беларускай, каб не ўмёрлі!\nПазнаюць людзей ці па гаворцы, ці па адзежы...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Пімен Панчанка — «Родная мова»",
+"Францішак Багушэвіч — «Мая дудка»",
+"Якуб Колас — «Сымон-музыка»",
+"Адам Міцкевіч — «Пан Тадэвуш»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Літва! Айчына мая! Ты як здароўе:\nТой цябе ацэніць, хто страціць, панове!»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Уладзімір Караткевіч — «Быў. Ёсць. Буду.»",
+"Адам Міцкевіч — «Пан Тадэвуш»",
+"Максім Багдановіч — «Пагоня»",
+"Янка Купала — «Курган»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Доўгі дзень, цёплы дзень\nАдплывае за аблокі.\nСіні цень, сонны цень адпаўзае ў кут далёкі.»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Генадзь Бураўкін — «Калыханка»",
+"Максім Танк — «Шчасце»",
+"Ніл Гілевіч — «Вы шуміце, бярозы»",
+"Алесь Разанаў — «Зномы»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Бывай, абуджаная сэрцам, дарагая.\nЧаму так горка, не магу я зразумець...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Аркадзь Куляшоў — «Алеся»",
+"Максім Багдановіч — «Зорка Венера»",
+"Яўгенія Янішчыц — «Ты пакліч мяне»",
+"Анатоль Сыс — «Маналёг»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Простае шчасце людское,\nТак, як і наша з табою,\nПэўна, складаецца з солі, з хлеба, сабранага ў полі...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Якуб Колас — «Новая зямля»",
+"Максім Танк — «Шчасце»",
+"Пімен Панчанка — «Родная мова»",
+"Кандрат Крапіва — «Дыпламаваны баран»"
+],
+"correctIndex": 1
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«У адным сяле (не важна, дзе)\nХадзіў Баран у чарадзе.\nРазумных бараноў наогул не бывае...»",
+"subInfo": "Угадайте автора и басню:",
+"mediaPath": "",
+"options": [
+"Кандрат Крапіва — «Дыпламаваны баран»",
+"Францішак Багушэвіч — «Мая дудка»",
+"Янка Купала — «Паўлінка»",
+"Алесь Разанаў — «Зномы»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Пусціце мяне на радзіму,\nДзе кожная кветка — сястра,\nДзе ветрык пяшчотна абдыме...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Анатоль Сыс — «Маналёг»",
+"Уладзімір Караткевіч — «Беларуская песня»",
+"Рыгор Барадулін — «Трэба дома бываць часцей»",
+"Ларыса Геніюш — «Не прадаецца хата бацькоў»"
+],
+"correctIndex": 0
+},
+{
+"category": "POETS_CLASSICS",
+"prompt": "«Хтосьці ідзе па зямлі,\nНе пакідаючы следу,\nХтосьці ідзе па вадзе, і застаецца сцяжына...»",
+"subInfo": "Угадайте автора и произведение:",
+"mediaPath": "",
+"options": [
+"Алесь Разанаў — «Зномы» («Рэчаіснасць»)",
+"Генадзь Бураўкін — «Калыханка»",
+"Максім Танк — «Шчасце»",
+"Янка Купала — «А хто там ідзе?»"
+],
+"correctIndex": 0
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Просветительница, инокиня, основательница монастырей и первая женщина на белорусских землях, причисленная к лику святых.",
+"subInfo": "Кто эта личность?",
+"mediaPath": "portraits/p01.jpg",
+"options": [
+"Рогнеда Рогволодовна",
+"Ефросинья Полоцкая",
+"Игумения Евдокия",
+"Надежда Солодкая"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Полоцкая княжна (ок. 960–1000), дочь князя Рогволода, известная также под прозвищем Горислава и именем Анастасия.",
+"subInfo": "Кто эта историческая личность?",
+"mediaPath": "portraits/p02.jpg",
+"options": [
+"Ефросинья Полоцкая",
+"Рогнеда Рогволодовна",
+"Предслава Святославовна",
+"София Слуцкая"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Легендарный советский военный санинструктор, Герой Советского Союза. После войны вела активную общественную работу в Полоцке.",
+"subInfo": "Кто эта героиня?",
+"mediaPath": "portraits/p03.jpg",
+"options": [
+"Лилия Костецкая",
+"Зинаида Туснолобова-Марченко",
+"Тамара Кулаковская",
+"Нинель Счастная"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Легендарная партизанка и подпольщица, совершившая множество опасных диверсий при подготовке освобождения Полоцка.",
+"subInfo": "Кто эта героиня?",
+"mediaPath": "portraits/p04.jpg",
+"options": [
+"Лилия Костецкая",
+"Зинаида Туснолобова-Марченко",
+"Надежда Солодкая",
+"Светлана Одинцова"
+],
+"correctIndex": 0
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Белорусская органистка, пианистка, заслуженная артистка Республики Беларусь, солистка концертного зала Софийского собора в Полоцке.",
+"subInfo": "Кто эта артистка?",
+"mediaPath": "portraits/p05.jpg",
+"options": [
+"Нинель Счастная",
+"Ксения Погорелая",
+"Алёна Кучерук",
+"Надежда Солодкая"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Известная белорусская художница-живописец, график и мастер монументально-декоративного искусства (1933–2013), уроженка Полоцка.",
+"subInfo": "Кто эта художница?",
+"mediaPath": "portraits/p06.jpg",
+"options": [
+"Нинель Счастная",
+"Ксения Погорелая",
+"Тамара Кулаковская",
+"Мария Коваленко"
+],
+"correctIndex": 0
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Победительница конкурса «Мисс Беларусь — 2025» из Полоцка, будущий дирижёр академического хора.",
+"subInfo": "Кто она?",
+"mediaPath": "portraits/p07.jpg",
+"options": [
+"Мария Коваленко",
+"Алёна Кучерук",
+"Ксения Погорелая",
+"Надежда Солодкая"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Белорусский государственный и политический деятель, председатель Совета Республики Национального собрания Республики Беларусь.",
+"subInfo": "Кто этот государственный деятель?",
+"mediaPath": "portraits/p08.jpg",
+"options": [
+"Светлана Одинцова",
+"Наталья Кочанова",
+"Тамара Кулаковская",
+"Игумения Евдокия"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Депутат Палаты представителей Национального собрания Республики Беларусь восьмого созыва по Полоцкому округу № 27, врач-хирург и кандидат медицинских наук.",
+"subInfo": "Кто она?",
+"mediaPath": "portraits/p09.jpg",
+"options": [
+"Наталья Кочанова",
+"Светлана Одинцова",
+"Тамара Кулаковская",
+"Нинель Счастная"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Спортсменка из Полоцка, которая в 21 год стала чемпионкой мира среди молодёжи по гребле на байдарках-двойках на дистанции 200 м.",
+"subInfo": "Кто эта чемпионка?",
+"mediaPath": "portraits/p10.jpg",
+"options": [
+"Алёна Кучерук",
+"Мария Коваленко",
+"Лилия Костецкая",
+"Ксения Погорелая"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Советский и белорусский учёный в области почвоведения и агрохимии, доктор сельскохозяйственных наук, профессор, Герой Социалистического Труда.",
+"subInfo": "Кто этот учёный?",
+"mediaPath": "portraits/p11.jpg",
+"options": [
+"Тамара Кулаковская",
+"Нинель Счастная",
+"Светлана Одинцова",
+"Надежда Солодкая"
+],
+"correctIndex": 0
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Белорусская поэтесса, член Союза писателей Беларуси и Почётный гражданин города Полоцка.",
+"subInfo": "Кто эта поэтесса?",
+"mediaPath": "portraits/p12.jpg",
+"options": [
+"Ефросинья Полоцкая",
+"Надежда Солодкая",
+"Ксения Погорелая",
+"Алёна Кучерук"
+],
+"correctIndex": 1
+},
+{
+"category": "POLOTSK_WOMEN",
+"prompt": "Настоятельница Полоцкого Спасо-Евфросиниевского митрополичьего женского монастыря и Почётный гражданин города Полоцка.",
+"subInfo": "Кто она?",
+"mediaPath": "portraits/p13.jpg",
+"options": [
+"Ефросинья Полоцкая",
+"Игумения Евдокия",
+"Рогнеда Рогволодовна",
+"Надежда Солодкая"
+],
+"correctIndex": 1
+}
+];
+
+'use strict';
+// ================= Константы (как в Main.java) =================
+const WIN_W = 540, WIN_H = 960, SLOT_W = 200, SLOTS = 60, WORLD_W = SLOTS * SLOT_W + 60, MAX_LEVEL = 10;
+const BG_MUSIC_PATH = 'music/OldForest.mp3';
+const SAVE_KEY = 'create_belarus_town_save_v2';
+const ERA_NAMES = ["", "Лесной хутор", "Речная деревня", "Торговое село", "Ремесленная слобода", "Княжеский город",
+  "Ратушный город", "Купеческий город", "Фабричный город", "Индустриальный город", "Современный город",
+  "Деловой город", "Умный город", "Неоновый город", "Кибергород", "Город-киберпанк 2099"];
+const LOOK = [null,
+ {s:[[92,170,240],[205,238,255]],h:[70,150,70],g:[112,176,64]}, {s:[[70,150,235],[190,232,255]],h:[58,138,66],g:[110,172,62]},
+ {s:[[80,160,232],[214,238,222]],h:[56,128,66],g:[122,150,88]}, {s:[[98,158,218],[236,232,200]],h:[60,118,70],g:[130,142,92]},
+ {s:[[112,148,205],[242,212,166]],h:[52,104,72],g:[120,126,98]}, {s:[[64,86,156],[246,174,118]],h:[44,88,70],g:[96,100,100]},
+ {s:[[58,68,138],[240,148,110]],h:[40,76,66],g:[88,92,98]}, {s:[[84,70,112],[230,132,98]],h:[48,66,66],g:[78,82,90]},
+ {s:[[64,72,104],[204,150,126]],h:[46,64,72],g:[74,78,88]}, {s:[[24,40,88],[92,124,172]],h:[34,56,82],g:[62,68,82]},
+ {s:[[16,26,56],[56,86,132]],h:[26,44,70],g:[50,56,72]}, {s:[[14,10,42],[62,22,94]],h:[26,18,56],g:[16,20,34]},
+ {s:[[12,6,34],[92,18,102]],h:[24,14,52],g:[14,18,32]}, {s:[[10,4,30],[112,20,112]],h:[22,12,48],g:[12,16,30]},
+ {s:[[8,2,24],[132,16,100]],h:[20,10,44],g:[10,14,28]}];
+const rgb = (a, al) => new Color(a[0], a[1], a[2], al === undefined ? 255 : al);
+let pendingEra = false, eraBanner = 0;
+const ScreenState = { NAMING_TOWN: 'NAMING_TOWN', CITY_VIEW: 'CITY_VIEW', QUIZ_SELECT: 'QUIZ_SELECT',
+  QUIZ_PLAY: 'QUIZ_PLAY', QUIZ_SUMMARY: 'QUIZ_SUMMARY', SHOP: 'SHOP', SETTINGS: 'SETTINGS', PRODUCTION: 'PRODUCTION' };
+const Category = { GEOGRAPHY_FORESTS: 'GEOGRAPHY_FORESTS', POETS_CLASSICS: 'POETS_CLASSICS', POLOTSK_WOMEN: 'POLOTSK_WOMEN' };
+
+// ================= Мини-слой java.awt поверх Canvas =================
+class Color {
+  constructor(r, g, b, a = 255) { this.r = r; this.g = g; this.b = b; this.a = a; }
+  css() { if (this._c) return this._c; return this._c = 'rgba(' + this.r + ',' + this.g + ',' + this.b + ',' + (this.a / 255) + ')'; }
+  brighter() {
+    const f = 0.7, i = Math.floor(1 / (1 - f));
+    let { r, g, b } = this;
+    if (r === 0 && g === 0 && b === 0) return new Color(i, i, i, this.a);
+    if (r > 0 && r < i) r = i; if (g > 0 && g < i) g = i; if (b > 0 && b < i) b = i;
+    return new Color(Math.min(Math.floor(r / f), 255), Math.min(Math.floor(g / f), 255), Math.min(Math.floor(b / f), 255), this.a);
+  }
+  darker() {
+    const f = 0.7;
+    return new Color(Math.max(Math.floor(this.r * f), 0), Math.max(Math.floor(this.g * f), 0), Math.max(Math.floor(this.b * f), 0), this.a);
+  }
+}
+Color.WHITE = new Color(255, 255, 255);
+class Font { constructor(name, style, size) { this.bold = style === 1; this.size = size; } }
+Font.PLAIN = 0; Font.BOLD = 1;
+class Rectangle {
+  constructor(x, y, w, h) { this.x = x; this.y = y; this.width = w; this.height = h; }
+  contains(px, py) { return px >= this.x && px < this.x + this.width && py >= this.y && py < this.y + this.height; }
+}
+class RoundRectangle2D { constructor(x, y, w, h, aw, ah) { this.x = x; this.y = y; this.width = w; this.height = h; this.aw = aw; this.ah = ah; } }
+class BasicStroke { constructor(w) { this.w = w; } }
+class Polygon { constructor(xs, ys, n) { this.xs = xs; this.ys = ys; this.n = n; } }
+class GradientPaint {
+  constructor(x1, y1, c1, x2, y2, c2) { this.x1 = x1; this.y1 = y1; this.c1 = c1; this.x2 = x2; this.y2 = y2; this.c2 = c2; }
+  make(ctx) {
+    const g = ctx.createLinearGradient(this.x1, this.y1, this.x2, this.y2);
+    g.addColorStop(0, this.c1.css()); g.addColorStop(1, this.c2.css());
+    return g;
+  }
+}
+const FONT_FAMILY = 'Arial, "Helvetica Neue", Helvetica, "Segoe UI", Roboto, sans-serif';
+class Graphics2D {
+  constructor(ctx) { this.ctx = ctx; this.reset(); }
+  reset() {
+    this.paint = 'rgba(0,0,0,1)'; this.stroke = new BasicStroke(1); this.font = new Font('SansSerif', 0, 12);
+    this.ctx.lineCap = 'square'; this.ctx.lineJoin = 'miter'; this.ctx.textBaseline = 'alphabetic';
+  }
+  setColor(c) { this.paint = c.css(); }
+  setPaint(p) { this.paint = (p instanceof GradientPaint) ? p.make(this.ctx) : p.css(); }
+  setStroke(s) { this.stroke = s; }
+  setFont(f) { this.font = f; }
+  _rr(x, y, w, h, r) {
+    const c = this.ctx; r = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  _poly(p) { const c = this.ctx; c.beginPath(); for (let i = 0; i < p.n; i++) i ? c.lineTo(p.xs[i], p.ys[i]) : c.moveTo(p.xs[i], p.ys[i]); c.closePath(); }
+  _shape(s) { if (s instanceof Polygon) this._poly(s); else this._rr(s.x, s.y, s.width, s.height, Math.min(s.aw, s.ah) / 2); }
+  _f() { this.ctx.fillStyle = this.paint; this.ctx.fill(); }
+  _s() { this.ctx.strokeStyle = this.paint; this.ctx.lineWidth = this.stroke.w; this.ctx.stroke(); }
+  fillRect(x, y, w, h) { this.ctx.fillStyle = this.paint; this.ctx.fillRect(x, y, w, h); }
+  drawRect(x, y, w, h) { this.ctx.strokeStyle = this.paint; this.ctx.lineWidth = this.stroke.w; this.ctx.strokeRect(x, y, w, h); }
+  fillOval(x, y, w, h) { const c = this.ctx; c.beginPath(); c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); this._f(); }
+  drawOval(x, y, w, h) { const c = this.ctx; c.beginPath(); c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); this._s(); }
+  fillRoundRect(x, y, w, h, aw, ah) { this._rr(x, y, w, h, Math.min(aw, ah) / 2); this._f(); }
+  drawLine(x1, y1, x2, y2) { const c = this.ctx; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); this._s(); }
+  fillArc(x, y, w, h, start, extent) {
+    const c = this.ctx, cx = x + w / 2, cy = y + h / 2, a0 = -start * Math.PI / 180, a1 = -(start + extent) * Math.PI / 180;
+    c.beginPath(); c.moveTo(cx, cy); c.ellipse(cx, cy, w / 2, h / 2, 0, a0, a1, true); c.closePath(); this._f();
+  }
+  fill(s) { this._shape(s); this._f(); }
+  draw(s) { this._shape(s); this._s(); }
+  _applyFont() { this.ctx.font = (this.font.bold ? 'bold ' : '') + this.font.size + 'px ' + FONT_FAMILY; }
+  drawString(t, x, y) { this._applyFont(); this.ctx.fillStyle = this.paint; this.ctx.fillText(t, x, y); }
+  getFontMetrics() {
+    this._applyFont(); const c = this.ctx, sz = this.font.size;
+    return { stringWidth: (t) => c.measureText(t).width, getHeight: () => Math.round(sz * 1.15) };
+  }
+  drawImage(img, x, y, w, h) { this.ctx.drawImage(img, x, y, w, h); }
+}
+
+// ================= Состояние игры =================
+function fmt(n) {
+  n = Math.floor(n);
+  if (n < 10000) return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  for (const [v, u] of [[1e12, 'трлн'], [1e9, 'млрд'], [1e6, 'млн'], [1e3, 'тыс']]) if (n >= v) { const x = n / v; return (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('.', ',') + ' ' + u; }
+}
+function drawModern(g2, cx, gy, o) {
+  const R = Math.round, x = R(cx - o.w / 2), y = R(gy - o.h), w = o.w, h = o.h, gh = 34;
+  g2.setColor(new Color(0, 0, 0, 55)); g2.fillOval(x - 8, R(gy - 7), w + 16, 14);
+  g2.setPaint(new GradientPaint(x, y, o.wall, x + w, y + h, o.wall.darker())); g2.fillRect(x, y, w, h);
+  g2.setColor(o.roof); g2.fillRect(x - 4, y - 7, w + 8, 9);
+  const cw = (w - 20) / o.cols, rh = (h - gh - 14) / o.rows;
+  for (let r = 0; r < o.rows; r++) for (let c = 0; c < o.cols; c++) {
+    g2.setColor((r * 2 + c) % 5 === 1 ? new Color(255, 232, 150) : (o.glass || new Color(126, 176, 226)));
+    g2.fillRect(R(x + 13 + c * cw), R(y + 13 + r * rh), R(cw - 6), R(rh - 10));
+  }
+  if (o.balc) { g2.setColor(o.balc); for (let r = 0; r < o.rows; r++) g2.fillRect(x + 6, R(y + 10 + (r + 1) * rh - 9), w - 12, 3); }
+  g2.setColor(new Color(40, 60, 84)); g2.fillRect(x + 8, gy - gh + 4, w - 16, gh - 4);
+  g2.setColor(new Color(150, 210, 240)); g2.fillRect(x + 12, gy - gh + 8, w - 24, gh - 12);
+  g2.setColor(new Color(30, 44, 64)); g2.fillRect(R(cx - 9), gy - gh + 8, 18, gh - 8);
+  if (o.awn) for (let i = 0; i < 7; i++) { g2.setColor(i % 2 ? Color.WHITE : new Color(210, 44, 48)); g2.fillRect(R(x + i * w / 7), gy - gh - 4, R(w / 7) + 1, 10); }
+  if (o.sign) {
+    const sw = o.sign.length * 8 + 18;
+    g2.setColor(o.sc); g2.fillRoundRect(R(cx - sw / 2), gy - gh - 30, sw, 20, 8, 8);
+    drawCenteredText(g2, o.sign, cx, gy - gh - 15, new Font('SansSerif', Font.BOLD, 12), Color.WHITE);
+  }
+  if (o.cross) { g2.setColor(Color.WHITE); g2.fillOval(R(cx - 16), y - 40, 32, 32); g2.setColor(new Color(214, 40, 48)); g2.fillRect(R(cx - 3), y - 34, 6, 20); g2.fillRect(R(cx - 10), y - 27, 20, 6); }
+  if (o.flag) drawFlagpole(g2, x + w - 16, y - 78, 70, 44, 24, false);
+  if (o.ant) { g2.setColor(new Color(200, 210, 220)); g2.fillRect(R(cx - 2), y - 46, 4, 40); g2.setColor(new Color(255, 60, 70)); g2.fillOval(R(cx - 4), y - 50, 8, 8); }
+}
+function drawCottage(g2, cx, gy) {
+  const x = Math.round(cx - 75);
+  g2.setColor(new Color(0, 0, 0, 55)); g2.fillOval(x - 8, gy - 7, 166, 14);
+  g2.setColor(new Color(240, 238, 230)); g2.fillRect(x, gy - 70, 150, 70);
+  g2.setColor(new Color(150, 106, 70)); g2.fillRect(x + 38, gy - 118, 96, 50);
+  g2.setColor(new Color(60, 66, 78)); g2.fillRect(x - 8, gy - 78, 166, 8); g2.fillRect(x + 30, gy - 126, 112, 8);
+  g2.setColor(new Color(126, 176, 226)); g2.fillRect(x + 48, gy - 108, 34, 28); g2.fillRect(x + 92, gy - 108, 34, 28); g2.fillRect(x + 12, gy - 58, 40, 32);
+  g2.setColor(new Color(255, 232, 150)); g2.fillRect(x + 96, gy - 108, 26, 28);
+  g2.setColor(new Color(110, 72, 44)); g2.fillRect(x + 62, gy - 46, 20, 46);
+  g2.setColor(new Color(190, 196, 204)); g2.fillRect(x + 96, gy - 44, 46, 44);
+  g2.setColor(new Color(150, 156, 166)); for (let i = 1; i < 4; i++) g2.fillRect(x + 96, gy - 44 + i * 11, 46, 2);
+}
+function drawArena(g2, cx, gy) {
+  g2.setColor(new Color(0, 0, 0, 55)); g2.fillOval(cx - 100, gy - 7, 200, 14);
+  g2.setColor(new Color(206, 210, 218)); g2.fillRect(cx - 90, gy - 50, 180, 50);
+  g2.setColor(new Color(110, 170, 220)); g2.fillRect(cx - 80, gy - 36, 160, 24);
+  g2.setPaint(new GradientPaint(cx - 95, gy - 122, new Color(86, 130, 186), cx + 95, gy - 50, new Color(34, 60, 100)));
+  g2.fillOval(cx - 98, gy - 122, 196, 86);
+  g2.setColor(new Color(220, 230, 245)); g2.setStroke(new BasicStroke(3)); g2.drawOval(cx - 98, gy - 122, 196, 86);
+  g2.setStroke(new BasicStroke(1.5));
+  for (let i = 1; i < 6; i++) { const dx = -98 + i * 32.7, hh = 43 * Math.sqrt(Math.max(0, 1 - (dx / 98) * (dx / 98))); g2.drawLine(cx + dx, gy - 79 - hh, cx + dx, gy - 79 + hh); }
+}
+const BUILD = [
+ { n: 'Коттедж', c: 100, i: 1, w: 166, h: 126, d: 'Уютный современный дом', draw: (g, x, y) => drawCottage(g, x, y) },
+ { n: 'Многоэтажка', c: 420, i: 3, w: 120, h: 250, d: 'Новый жилой дом с балконами', draw: (g, x, y) => drawModern(g, x, y, { w: 120, h: 250, wall: new Color(214, 220, 228), roof: new Color(90, 96, 108), rows: 6, cols: 3, balc: new Color(236, 120, 60) }) },
+ { n: 'Кафе', c: 1300, i: 8, w: 130, h: 84, d: 'Драники и кофе на углу', draw: (g, x, y) => drawModern(g, x, y, { w: 130, h: 84, wall: new Color(236, 224, 200), roof: new Color(90, 60, 50), rows: 1, cols: 3, awn: true, sign: 'КАФЕ', sc: new Color(60, 120, 80) }) },
+ { n: 'Супермаркет', c: 4000, i: 22, w: 180, h: 80, d: 'Всё для дома в одном месте', draw: (g, x, y) => drawModern(g, x, y, { w: 180, h: 80, wall: new Color(240, 240, 240), roof: new Color(200, 40, 48), rows: 1, cols: 4, sign: 'МАРКЕТ', sc: new Color(210, 44, 48) }) },
+ { n: 'Школа', c: 12000, i: 60, w: 160, h: 150, d: 'Светлая школа с большим двором', draw: (g, x, y) => drawModern(g, x, y, { w: 160, h: 150, wall: new Color(240, 214, 170), roof: new Color(150, 70, 52), rows: 3, cols: 5, flag: true }) },
+ { n: 'Поликлиника', c: 36000, i: 165, w: 160, h: 175, d: 'Современная медицина рядом', draw: (g, x, y) => drawModern(g, x, y, { w: 160, h: 175, wall: new Color(246, 248, 250), roof: new Color(70, 150, 200), rows: 4, cols: 5, cross: true }) },
+ { n: 'Бизнес-центр', c: 105000, i: 380, w: 130, h: 326, d: 'Офисы, стартапы, переговорки', draw: (g, x, y) => drawSkyscraper(g, x - 65, y - 300, 130, 300, new Color(70, 110, 150), false) },
+ { n: 'Торговый центр', c: 310000, i: 1100, w: 190, h: 127, d: 'Магазины, кино и фудкорт', draw: (g, x, y) => drawModern(g, x, y, { w: 190, h: 120, wall: new Color(228, 232, 240), roof: new Color(60, 70, 90), rows: 2, cols: 5, sign: 'ТОРГОВЫЙ ЦЕНТР', sc: new Color(48, 92, 165) }) },
+ { n: 'Спорт-арена', c: 900000, i: 2800, w: 200, h: 122, d: 'Хоккей, концерты и матчи', draw: (g, x, y) => drawArena(g, x, y) },
+ { n: 'IT-парк', c: 2700000, i: 7200, w: 150, h: 250, d: 'Белорусские стартапы и разработчики', draw: (g, x, y) => drawModern(g, x, y, { w: 150, h: 200, wall: new Color(40, 70, 100), glass: new Color(90, 220, 230), roof: new Color(60, 160, 90), rows: 5, cols: 4, ant: true, sign: 'IT', sc: new Color(0, 150, 160) }) },
+ { n: 'Национальная библиотека', c: 8000000, i: 18000, w: 175, h: 217, d: 'Символ современной Беларуси', draw: (g, x, y) => drawNationalLibrary(g, x - 87, y - 217, 0.7, false) },
+ { n: 'Небоскрёб', c: 24000000, i: 52000, w: 120, h: 430, d: 'Новая панорама города', draw: (g, x, y) => drawSkyscraper(g, x - 60, y - 400, 120, 400, new Color(58, 96, 140), false) }
+];
+class FloatingText {
+  constructor(x, y, text, color) { this.x = x; this.y = y; this.text = text; this.alpha = 255; this.vy = -75; this.color = color; }
+}
+let state = ScreenState.NAMING_TOWN;
+let townName = 'Новый Полоцк';
+let buildings = [], shopTab = 0, shopScroll = 0, shopScrollStart = 0, dragStartY = 0, camTarget = null, resetArm = 0;
+
+// ================= Обновление: новые здания, производство, биржа =================
+function drawPark(g, cx, gy) {
+  g.setColor(new Color(0, 0, 0, 40)); g.fillOval(cx - 90, gy - 8, 180, 16);
+  g.setColor(new Color(92, 170, 88)); g.fillRoundRect(cx - 82, gy - 16, 164, 16, 8, 8);
+  g.setColor(new Color(214, 196, 150)); g.fillRect(cx - 14, gy - 14, 28, 12);
+  drawPineTree(g, cx - 56, gy - 6, 0.95); drawPineTree(g, cx + 54, gy - 6, 1.05); drawPineTree(g, cx - 24, gy - 4, 0.75);
+  g.setColor(new Color(120, 80, 46)); g.fillRect(cx + 8, gy - 30, 30, 5); g.fillRect(cx + 10, gy - 25, 4, 10); g.fillRect(cx + 32, gy - 25, 4, 10);
+}
+function drawLake(g, cx, gy) {
+  g.setColor(new Color(236, 214, 150)); g.fillOval(cx - 98, gy - 34, 196, 40);
+  g.setPaint(new GradientPaint(0, gy - 30, new Color(70, 170, 235), 0, gy, new Color(30, 110, 190))); g.fillOval(cx - 82, gy - 30, 164, 30);
+  g.setColor(new Color(255, 255, 255, 120)); g.fillOval(cx - 40, gy - 24, 40, 6); g.fillOval(cx + 10, gy - 16, 28, 5);
+  g.setColor(new Color(110, 80, 50)); g.fillRect(cx + 62, gy - 52, 3, 30);
+  g.setColor(new Color(220, 50, 50)); g.fill(new Polygon([cx + 46, cx + 64, cx + 82], [gy - 50, gy - 68, gy - 50], 3));
+}
+function drawDerrick(g, cx, gy) {
+  g.setColor(new Color(0, 0, 0, 50)); g.fillOval(cx - 40, gy - 6, 80, 12);
+  g.setColor(new Color(70, 76, 88)); g.setStroke(new BasicStroke(4));
+  g.drawLine(cx - 28, gy, cx - 6, gy - 150); g.drawLine(cx + 28, gy, cx + 6, gy - 150);
+  g.setStroke(new BasicStroke(2));
+  for (let k = 1; k < 6; k++) { const yy = gy - k * 25, d = 28 - k * 3.6; g.drawLine(cx - d, yy, cx + d, yy - 25); g.drawLine(cx + d, yy, cx - d, yy - 25); }
+  g.setColor(new Color(40, 44, 54)); g.fillRect(cx - 10, gy - 160, 20, 14);
+  g.setColor(new Color(220, 150, 40)); g.fillRoundRect(cx + 14, gy - 30, 36, 14, 6, 6); g.fillOval(cx + 4, gy - 8, 14, 8);
+}
+function drawQuarry(g, cx, gy) {
+  g.setColor(new Color(0, 0, 0, 45)); g.fillOval(cx - 95, gy - 7, 190, 14);
+  g.setColor(new Color(176, 160, 124)); g.fill(new Polygon([cx - 90, cx - 30, cx + 10, cx + 90], [gy, gy - 62, gy - 46, gy], 4));
+  g.setColor(new Color(150, 150, 150)); g.fill(new Polygon([cx - 10, cx + 40, cx + 90, cx + 20], [gy, gy - 46, gy, gy], 4));
+  g.setColor(new Color(240, 200, 40)); g.fillRoundRect(cx - 70, gy - 18, 34, 14, 4, 4); g.setColor(new Color(40, 40, 44)); g.fillOval(cx - 68, gy - 7, 10, 10); g.fillOval(cx - 48, gy - 7, 10, 10);
+}
+function factoryLook(o, extra) {
+  return (g, cx, gy) => {
+    g.setColor(new Color(90, 94, 104)); g.fillRect(Math.round(cx + o.w / 2 - 26), Math.round(gy - o.h - 40), 12, 44); g.fillRect(Math.round(cx + o.w / 2 - 44), Math.round(gy - o.h - 28), 10, 32);
+    g.setColor(new Color(220, 220, 225, 150)); g.fillOval(Math.round(cx + o.w / 2 - 40), Math.round(gy - o.h - 62), 26, 18);
+    drawModern(g, cx, gy, o); if (extra) extra(g, cx, gy);
+  };
+}
+BUILD.push(
+  { n: 'Парк', c: 2500, i: 4, w: 180, h: 80, d: 'Скамейки и сосны для прогулок', draw: drawPark },
+  { n: 'Озеро и пляж', c: 18000, i: 40, w: 200, h: 70, d: 'Отдых у воды', draw: drawLake },
+  { n: 'Ферма', c: 9000, i: 15, w: 130, h: 96, d: 'Выращивает зерно (нужны тракторы МАЗ)', draw: (g, cx, gy) => drawModern(g, cx, gy, { w: 130, h: 96, wall: new Color(176, 70, 54), roof: new Color(70, 50, 44), rows: 1, cols: 2, sign: 'ФЕРМА', sc: new Color(120, 80, 30) }) },
+  { n: 'Карьер', c: 60000, i: 60, w: 190, h: 66, d: 'Песок и гравий (нужны БЕЛАЗы)', draw: drawQuarry },
+  { n: 'Нефтевышка', c: 150000, i: 180, w: 100, h: 170, d: 'Добыча нефти', draw: drawDerrick },
+  { n: 'Бетонный завод', c: 250000, i: 250, w: 140, h: 110, d: 'Бетон из песка и гравия', draw: factoryLook({ w: 140, h: 110, wall: new Color(176, 180, 186), roof: new Color(80, 84, 92), rows: 1, cols: 3, sign: 'БЕТОН', sc: new Color(90, 90, 100) }) },
+  { n: 'НПЗ', c: 700000, i: 700, w: 150, h: 120, d: 'Перерабатывает нефть в бензин', draw: factoryLook({ w: 150, h: 120, wall: new Color(210, 214, 220), roof: new Color(60, 64, 76), rows: 1, cols: 3, sign: 'НПЗ', sc: new Color(40, 100, 160) }) },
+  { n: 'Завод МАЗ', c: 1500000, i: 1500, w: 170, h: 120, d: 'Собирает тракторы «Беларус»', draw: factoryLook({ w: 170, h: 120, wall: new Color(196, 206, 222), roof: new Color(52, 70, 110), rows: 1, cols: 4, sign: 'МАЗ', sc: new Color(40, 70, 140) }) },
+  { n: 'Завод БЕЛАЗ', c: 4000000, i: 4000, w: 180, h: 130, d: 'Строит карьерные самосвалы', draw: factoryLook({ w: 180, h: 130, wall: new Color(240, 226, 150), roof: new Color(110, 90, 40), rows: 1, cols: 4, sign: 'БЕЛАЗ', sc: new Color(190, 140, 20) }) }
+);
+const SHOP_ORDER = BUILD.map((_, i) => i).sort((a, b) => BUILD[a].c - BUILD[b].c);
+const ITEMS = {
+  sand: { n: 'Песок', p: 45000 }, gravel: { n: 'Гравий', p: 70000 }, grain: { n: 'Зерно', p: 60000 },
+  concrete: { n: 'Бетон', p: 420000 }, oil: { n: 'Нефть', p: 350000 }, fuel: { n: 'Бензин', p: 1100000 },
+  tractor: { n: 'Трактор МАЗ «Беларус»', p: 3200000 }, belaz: { n: 'БЕЛАЗ', p: 20000000 }
+};
+const RECIPES = [
+  { id: 'tractor', b: 'Завод МАЗ', out: 'tractor', cost: 2000000, min: 20 },
+  { id: 'belaz', b: 'Завод БЕЛАЗ', out: 'belaz', cost: 12000000, min: 40 },
+  { id: 'grain', b: 'Ферма', out: 'grain', cost: 15000, min: 5, tool: 'tractor' },
+  { id: 'sand', b: 'Карьер', out: 'sand', cost: 20000, min: 3, tool: 'belaz' },
+  { id: 'gravel', b: 'Карьер', out: 'gravel', cost: 30000, min: 4, tool: 'belaz' },
+  { id: 'oil', b: 'Нефтевышка', out: 'oil', cost: 100000, min: 6 },
+  { id: 'fuel', b: 'НПЗ', out: 'fuel', cost: 150000, min: 8, inp: { oil: 2 } },
+  { id: 'concrete', b: 'Бетонный завод', out: 'concrete', cost: 50000, min: 5, inp: { sand: 2, gravel: 1 } }
+];
+const ASSETS = [
+  { id: 'bilbak', n: 'Бильбакоин', base: 4000000, vol: 0.16 }, { id: 'beltoken', n: 'Белтокен', base: 350000, vol: 0.11 },
+  { id: 'a_maz', n: 'Акции МАЗ', base: 900000, vol: 0.035 }, { id: 'a_belaz', n: 'Акции БЕЛАЗ', base: 1200000, vol: 0.035 },
+  { id: 'a_beldzhi', n: 'Акции Белджи', base: 600000, vol: 0.04 }, { id: 'a_kali', n: 'Акции Беларуськалий', base: 1500000, vol: 0.03 }
+];
+let inv = {}, jobs = [], hold = {}, costBasis = {}, prices = {}, prevPrices = {}, priceTimer = 0, prodTab = 0;
+for (const a of ASSETS) { prices[a.id] = a.base; prevPrices[a.id] = a.base; costBasis[a.id] = 0; }
+function lineCount(name) { let s = 0; for (const b of buildings) if (BUILD[b.t].n === name) s += b.l; return s; }
+function recipeById(id) { return RECIPES.find(r => r.id === id); }
+function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function outQty(r) { return r.tool ? 1 + Math.min(10, inv[r.tool] || 0) : 1; }
+function tickProduction(dt) {
+  const now = Date.now();
+  for (let i = jobs.length - 1; i >= 0; i--) {
+    if (now >= jobs[i].end) {
+      const r = recipeById(jobs[i].r); jobs.splice(i, 1);
+      if (r) { const q = outQty(r); inv[r.out] = (inv[r.out] || 0) + q; toast('Готово: ' + ITEMS[r.out].n + ' ×' + q, new Color(120, 235, 170)); saveProgress(); }
+    }
+  }
+  priceTimer += dt;
+  if (priceTimer >= 60) {
+    priceTimer = 0;
+    for (const a of ASSETS) {
+      const p = prices[a.id]; prevPrices[a.id] = p;
+      // 50/50 ±5% раз в минуту, может почти обнулиться или сильно вырасти
+      const np = p * (Math.random() < 0.5 ? 1.05 : 0.95);
+      prices[a.id] = Math.max(1, Math.round(np));
+    }
+  }
+}
+function prodRows() {
+  const rows = [];
+  if (prodTab === 0) {
+    for (const r of RECIPES) {
+      const lines = lineCount(r.b), item = ITEMS[r.out];
+      if (lines === 0) { rows.push({ l1: item.n, l2: 'Нужно построить: ' + r.b, l3: 'Закрыто', ok: false, tap: () => toast('Постройте: ' + r.b, new Color(255, 150, 120)) }); continue; }
+      const busy = jobs.filter(j => recipeById(j.r).b === r.b), mine = jobs.filter(j => j.r === r.id);
+      const inTxt = r.inp ? ' • сырьё: ' + Object.entries(r.inp).map(([k, v]) => v + '×' + ITEMS[k].n).join(', ') : '';
+      let l3, ok = false;
+      const missIn = r.inp && Object.entries(r.inp).some(([k, v]) => (inv[k] || 0) < v);
+      if (busy.length >= lines) l3 = 'Все станки заняты: ещё ' + mmss(Math.min(...busy.map(j => j.end)) - Date.now());
+      else if (r.tool && !(inv[r.tool] || 0)) l3 = 'Нужен на складе: ' + ITEMS[r.tool].n;
+      else if (missIn) l3 = 'Не хватает сырья на складе';
+      else if (tokens < r.cost) l3 = 'Не хватает BYN';
+      else { l3 = 'ЗАПУСТИТЬ'; ok = true; }
+      rows.push({
+        l1: item.n + ' • станков: ' + lines + ' (занято ' + busy.length + ')',
+        l2: fmt(r.cost) + ' BYN • ' + r.min + ' мин' + inTxt + (mine.length ? ' • в работе: ' + mine.length : ''), l3, ok,
+        tap: () => {
+          if (!ok) { toast(l3, new Color(255, 150, 120)); return; }
+          tokens -= r.cost; if (r.inp) for (const [k, v] of Object.entries(r.inp)) inv[k] -= v;
+          jobs.push({ r: r.id, end: Date.now() + r.min * 60000 }); playClickSound(true); toast('Запущено: ' + item.n, new Color(110, 245, 150)); saveProgress();
+        }
+      });
+    }
+  } else if (prodTab === 1) {
+    for (const k of Object.keys(ITEMS)) {
+      const c = inv[k] || 0, it = ITEMS[k];
+      const note = k === 'tractor' ? ' • бонус к урожаю' : k === 'belaz' ? ' • бонус к карьерам' : '';
+      rows.push({ l1: it.n + ' × ' + c, l2: 'Цена за 1: ' + fmt(it.p) + ' BYN' + note, l3: c > 0 ? 'Продать всё: +' + fmt(c * it.p) + ' BYN' : 'Пусто', ok: c > 0,
+        tap: () => { if (!c) return; tokens += c * it.p; inv[k] = 0; playClickSound(true); toast('Продано: ' + it.n + ' ×' + c, new Color(255, 225, 90)); saveProgress(); } });
+    }
+  } else {
+    if (lineCount('IT-парк') === 0) { rows.push({ l1: 'Биржа закрыта', l2: 'Постройте IT-парк, чтобы торговать', l3: 'Закрыто', ok: false, tap: () => toast('Постройте IT-парк', new Color(255, 150, 120)) }); return rows; }
+    let totCost = 0, totNow = 0;
+    for (const a of ASSETS) { const n = hold[a.id] || 0; totCost += (costBasis[a.id] || 0); totNow += n * prices[a.id]; }
+    if (totCost > 0 || totNow > 0) {
+      const pl = totNow - totCost, plPct = totCost > 0 ? (pl / totCost * 100) : 0;
+      const sign = pl >= 0 ? '+' : '';
+      rows.push({ l1: 'Портфель в целом', l2: 'Вложено: ' + fmt(totCost) + '  •  Сейчас: ' + fmt(totNow), l3: 'P/L: ' + sign + fmt(pl) + ' BYN (' + sign + plPct.toFixed(1) + '%)', ok: pl >= 0, pl: true, tap: () => {} });
+    }
+    for (const a of ASSETS) {
+      const p = prices[a.id], prev = prevPrices[a.id] || p, d = prev > 0 ? (p - prev) / prev * 100 : 0, n = hold[a.id] || 0;
+      const basis = costBasis[a.id] || 0, nowVal = n * p, pl = nowVal - basis;
+      const plStr = n > 0 ? (pl >= 0 ? ' +' : ' ') + fmt(pl) + ' (' + (basis > 0 ? ((pl / basis) * 100).toFixed(1) : '0') + '%)' : '';
+      const l2 = 'Цена: ' + fmt(p) + ' BYN ' + (d >= 0 ? '▲' : '▼') + Math.abs(d).toFixed(1) + '%' + (n > 0 ? '  •  ср. ' + fmt(n ? Math.round(basis / n) : 0) : '');
+      const l3 = n > 0 ? ('У вас: ' + n + '  •  сейчас ' + fmt(nowVal) + plStr) : 'У вас: 0';
+      rows.push({ l1: a.n, l2, l3, ok: n > 0 && pl >= 0, pl: n > 0, ex: true,
+        btns: [
+          { label: 'КУПИТЬ', x: 330, fn: () => {
+            if (tokens < prices[a.id]) { toast('Не хватает BYN', new Color(255, 150, 120)); return; }
+            tokens -= prices[a.id];
+            hold[a.id] = (hold[a.id] || 0) + 1;
+            costBasis[a.id] = (costBasis[a.id] || 0) + prices[a.id];
+            playClickSound(true); saveProgress();
+          } },
+          { label: 'ПРОДАТЬ', x: 424, fn: () => {
+            if (!(hold[a.id] || 0)) { toast('Нет в портфеле', new Color(255, 150, 120)); return; }
+            const old = hold[a.id];
+            hold[a.id]--;
+            tokens += prices[a.id];
+            if (hold[a.id] <= 0) { hold[a.id] = 0; costBasis[a.id] = 0; }
+            else costBasis[a.id] = Math.round((costBasis[a.id] || 0) * (hold[a.id] / old));
+            playClickSound(true); saveProgress();
+          } }
+        ] });
+    }
+  }
+  return rows;
+}
+function renderProdScreen(g2) {
+  const tabs = ['ПРОИЗВОДСТВО', 'СКЛАД', 'БИРЖА'];
+  for (let i = 0; i < 3; i++) drawButton(g2, new Rectangle(30 + i * 164, 108, 152, 44), tabs[i], prodTab === i ? new Color(120, 70, 170) : new Color(55, 65, 80));
+  const c = g2.ctx, rows = prodRows();
+  c.save(); c.beginPath(); c.rect(0, 162, WIN_W, 692); c.clip();
+  for (let i = 0; i < rows.length; i++) {
+    const y = LIST_Y + i * ROW_H - shopScroll, r = rows[i];
+    if (y + 96 < 162 || y > 854) continue;
+    const rr = new RoundRectangle2D(30, y, 480, 96, 16, 16);
+    let bg = r.ok ? new Color(34, 112, 76) : new Color(40, 52, 70);
+    let border = r.ok ? new Color(120, 235, 160, 200) : new Color(255, 255, 255, 50);
+    if (r.pl) {
+      bg = r.ok ? new Color(28, 90, 62) : new Color(90, 40, 48);
+      border = r.ok ? new Color(90, 230, 150, 220) : new Color(240, 110, 110, 180);
+    }
+    g2.setColor(bg); g2.fill(rr);
+    g2.setColor(border); g2.setStroke(new BasicStroke(2)); g2.draw(rr);
+    g2.setColor(Color.WHITE); g2.setFont(new Font('SansSerif', Font.BOLD, 16)); g2.drawString(r.l1, 48, y + 28);
+    g2.setColor(new Color(210, 224, 236)); g2.setFont(new Font('SansSerif', Font.PLAIN, 12)); g2.drawString(r.l2, 48, y + 52);
+    g2.setColor(r.pl ? (r.ok ? new Color(110, 255, 160) : new Color(255, 140, 140)) : (r.ok ? new Color(255, 230, 90) : new Color(170, 180, 192)));
+    g2.setFont(new Font('SansSerif', Font.BOLD, 14)); g2.drawString(r.l3, 48, y + 78);
+    if (r.btns) for (const b of r.btns) {
+      g2.setColor(b.label === 'КУПИТЬ' ? new Color(35, 145, 78) : new Color(165, 70, 60)); g2.fillRoundRect(b.x, y + 58, 84, 30, 10, 10);
+      drawCenteredText(g2, b.label, b.x + 42, y + 78, new Font('SansSerif', Font.BOLD, 12), Color.WHITE);
+    }
+  }
+  c.restore();
+  drawButton(g2, new Rectangle(20, 865, 500, 65), 'ВЕРНУТЬСЯ В ГОРОД', new Color(65, 75, 92));
+}
+function enterProd() { shopScroll = 0; state = ScreenState.PRODUCTION; if (bgMusicEnabled) { bgAudio.loop = true; bgAudio.src = FACTORY_SOUND; startBackgroundMusicLoop(); } }
+function leaveProd() { state = ScreenState.CITY_VIEW; bgAudio.loop = false; bgAudio.src = BG_TRACKS[bgTrackIdx]; if (bgMusicEnabled) startBackgroundMusicLoop(); }
+function handleProdClick(mx, my) {
+  if (new Rectangle(20, 865, 500, 65).contains(mx, my)) { playClickSound(true); leaveProd(); return; }
+  for (let i = 0; i < 3; i++) if (new Rectangle(30 + i * 164, 108, 152, 44).contains(mx, my)) { playClickSound(true); prodTab = i; shopScroll = 0; return; }
+  if (my < 162 || my > 854 || mx < 30 || mx > 510) return;
+  const rel = my - LIST_Y + shopScroll, idx = Math.floor(rel / ROW_H), rows = prodRows();
+  if (rel < 0 || rel % ROW_H > 96 || idx >= rows.length) return;
+  const r = rows[idx];
+  if (r.btns) { if (rel % ROW_H >= 58) for (const b of r.btns) if (mx >= b.x && mx <= b.x + 84) b.fn(); return; }
+  r.tap();
+}
+// ---- NPC
+const npcs = [], NPC_COLS = [new Color(200, 60, 60), new Color(60, 110, 190), new Color(240, 190, 50), new Color(70, 160, 90), new Color(150, 80, 170)];
+function updateNpcs(dt) {
+  const n = buildings.length, want = n ? Math.min(16, 3 + n) : 0;
+  while (npcs.length < want) { const i = Math.floor(Math.random() * n); npcs.push({ x: slotX(i), tx: slotX(i), sp: 26 + Math.random() * 22, wait: 0, c: NPC_COLS[npcs.length % NPC_COLS.length], ph: Math.random() * 6, row: npcs.length % 3 }); }
+  while (npcs.length > want) npcs.pop();
+  if (!n) return;
+  const parks = []; for (let i = 0; i < n; i++) if (BUILD[buildings[i].t].n === 'Парк') parks.push(slotX(i));
+  for (const p of npcs) {
+    if (p.wait > 0) { p.wait -= dt; continue; }
+    const d = p.tx - p.x;
+    if (Math.abs(d) < 3) { p.tx = ((parks.length && Math.random() < 0.45) ? parks[Math.floor(Math.random() * parks.length)] : slotX(Math.floor(Math.random() * n))) + (Math.random() - 0.5) * 80; p.wait = Math.random() * 2; }
+    else p.x += Math.sign(d) * p.sp * dt;
+  }
+}
+function drawNpcs(g) {
+  for (const p of npcs) {
+    const cx = Math.round(p.x - cameraX); if (cx < -20 || cx > WIN_W + 20) continue;
+    const y = 716 + p.row * 9, st = Math.sin(animTime * 8 + p.ph) * 3;
+    g.setColor(new Color(0, 0, 0, 50)); g.fillOval(cx - 6, y - 2, 12, 5);
+    g.setColor(new Color(50, 50, 60)); g.fillRect(cx - 3 + Math.round(st), y - 8, 3, 8); g.fillRect(cx + Math.round(-st), y - 8, 3, 8);
+    g.setColor(p.c); g.fillRect(cx - 4, y - 20, 8, 13);
+    g.setColor(new Color(240, 205, 170)); g.fillOval(cx - 4, y - 28, 8, 8);
+  }
+}
+
+let tokens = 120, cityLevel = 1, clickPower = 1, passiveIncome = 0, passiveTimer = 0, saveTimer = 0;
+let cameraX = 0, isDragging = false, dragStartX = 0, camStartX = 0, totalDragDist = 0, cityBounce = 0, animTime = 0;
+const floatingTexts = [];
+const allQuestions = ALL_QUESTIONS;
+const activePool = [];
+let currentQuizCategory = Category.GEOGRAPHY_FORESTS;
+let currentQIndex = 0, selectedAnswer = -1, answerFeedbackTimer = 0, quizStreak = 0;
+const currentOptions = ['', '', '', ''];
+const QUIZ_CAP = 500000; let quizEarned = 0;
+let currentCorrectIndex = 0, sessionCorrectCount = 0, sessionEarnedTokens = 0;
+let currentPortrait = null;
+let bgMusicEnabled = true, sfxEnabled = true, lastClickSfxMs = 0;
+
+// ================= Звук =================
+let actx = null;
+function ensureAudio() {
+  if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { try { actx = new AC(); } catch (e) { } } }
+  if (actx && actx.state === 'suspended') actx.resume();
+}
+function playClickSound(isUiButton) {
+  if (!sfxEnabled) return;
+  const now = Date.now();
+  if (now - lastClickSfxMs < 45) return;
+  lastClickSfxMs = now;
+  if (!actx) return;
+  try {
+    const sampleRate = 22050, durationMs = isUiButton ? 55 : 42;
+    const samples = Math.floor(sampleRate * durationMs / 1000);
+    const baseFreq = isUiButton ? 587.33 : (440.0 + cityLevel * 14.0);
+    const endFreq = isUiButton ? 880.0 : (660.0 + cityLevel * 18.0);
+    const buf = actx.createBuffer(1, samples, sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < samples; i++) {
+      const t = i / samples, env = Math.pow(1.0 - t, 1.8), freq = baseFreq + (endFreq - baseFreq) * t;
+      const phase = 2.0 * Math.PI * freq * (i / sampleRate);
+      d[i] = (Math.sin(phase) * 0.7 + Math.sin(phase * 2.0) * 0.3) * env * 0.32;
+    }
+    const src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination); src.start();
+  } catch (e) { }
+}
+const BG_TRACKS = ['music/OldForest.mp3', 'music/FORESTSONG1.mp3', 'music/blumfulg.mp3', 'music/Dujoke.mp3', 'music/Minlinareeee.mp3'];
+const FACTORY_SOUND = 'music/factory.mp3'; // зарезервировано под заводы
+let bgTrackIdx = 0;
+const bgAudio = new Audio(BG_TRACKS[0]);
+bgAudio.loop = false; bgAudio.preload = 'auto';
+bgAudio.addEventListener('ended', () => { bgTrackIdx = (bgTrackIdx + 1) % BG_TRACKS.length; bgAudio.src = BG_TRACKS[bgTrackIdx]; if (bgMusicEnabled) startBackgroundMusicLoop(); });
+function startBackgroundMusicLoop() {
+  if (!bgMusicEnabled) return;
+  const p = bgAudio.play(); if (p && p.catch) p.catch(() => { });
+}
+function stopCurrentBgTrack() { bgAudio.pause(); try { bgAudio.currentTime = 0; } catch (e) { } }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) bgAudio.pause(); else if (bgMusicEnabled) startBackgroundMusicLoop();
+});
+
+// ================= Сохранение =================
+function recalc() { cityLevel = 1 + Math.floor(buildings.length / 3); }
+function saveProgress() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ townName, tokens, buildings, quizStreak, quizEarned, inv, jobs, hold, costBasis, prices, bgMusicEnabled, sfxEnabled, t: Date.now() }));
+  } catch (e) { }
+}
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
+    const p = JSON.parse(raw);
+    const n = String(p.townName || '').trim();
+    if (n) townName = n.substring(0, 18);
+    tokens = Math.max(0, Math.floor(Number(p.tokens) || 0));
+    buildings = (Array.isArray(p.buildings) ? p.buildings : []).filter(b => b && Number.isInteger(b.t) && b.t >= 0 && b.t < BUILD.length).slice(0, SLOTS)
+      .map(b => ({ t: b.t, l: Math.max(1, Math.min(MAX_LEVEL, parseInt(b.l, 10) || 1)) }));
+    quizStreak = Math.max(0, parseInt(p.quizStreak, 10) || 0);
+    quizEarned = Math.max(0, Math.min(QUIZ_CAP, Math.floor(Number(p.quizEarned) || 0)));
+    inv = {}; for (const k of Object.keys(ITEMS)) inv[k] = Math.max(0, Math.floor(Number(p.inv && p.inv[k]) || 0));
+    jobs = (Array.isArray(p.jobs) ? p.jobs : []).filter(j => j && recipeById(j.r) && Number(j.end) > 0).map(j => ({ r: j.r, end: Number(j.end) })).slice(0, 200);
+    hold = {}; costBasis = {}; for (const a of ASSETS) {
+      hold[a.id] = Math.max(0, Math.floor(Number(p.hold && p.hold[a.id]) || 0));
+      costBasis[a.id] = Math.max(0, Math.floor(Number(p.costBasis && p.costBasis[a.id]) || 0));
+      const pr = Number(p.prices && p.prices[a.id]); if (pr > 0) { prices[a.id] = pr; prevPrices[a.id] = pr; }
+    }
+    bgMusicEnabled = p.bgMusicEnabled !== false;
+    sfxEnabled = p.sfxEnabled !== false;
+    recalc();
+    const el = Math.min(7200, (Date.now() - (Number(p.t) || Date.now())) / 1000), gain = Math.floor(el * getPassiveYield() * 0.35);
+    if (el >= 60 && gain > 0) { tokens += gain; floatingTexts.push(new FloatingText(40, 300, 'Пока вас не было: +' + fmt(gain), new Color(110, 245, 150))); }
+    return true;
+  } catch (e) { return false; }
+}
+function resetProgress() {
+  townName = 'Новый Полоцк'; tokens = 120; buildings = []; quizStreak = 0; quizEarned = 0; inv = {}; jobs = []; hold = {}; costBasis = {}; for (const a of ASSETS) { prices[a.id] = a.base; prevPrices[a.id] = a.base; costBasis[a.id] = 0; } recalc();
+  passiveTimer = 0; saveTimer = 0; cameraX = 0; camTarget = null; cityBounce = 0; floatingTexts.length = 0; shopTab = 0; shopScroll = 0;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+  state = ScreenState.NAMING_TOWN;
+  nameInput.value = townName;
+}
+
+// ================= Квиз =================
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startQuiz(cat) {
+  currentQuizCategory = cat;
+  activePool.length = 0;
+  for (const q of allQuestions) if (q.category === cat) activePool.push(q);
+  shuffle(activePool);
+  currentQIndex = 0; sessionCorrectCount = 0; sessionEarnedTokens = 0;
+  state = ScreenState.QUIZ_PLAY;
+  loadQuestionMedia();
+}
+function prepareShuffledOptions(q) {
+  const order = shuffle([0, 1, 2, 3]);
+  for (let i = 0; i < 4; i++) {
+    currentOptions[i] = q.options[order[i]];
+    if (order[i] === q.correctIndex) currentCorrectIndex = i;
+  }
+}
+function loadQuestionMedia() {
+  selectedAnswer = -1; currentPortrait = null;
+  if (activePool.length === 0 || currentQIndex >= activePool.length) return;
+  const q = activePool[currentQIndex];
+  prepareShuffledOptions(q);
+  if (q.category === Category.POLOTSK_WOMEN && q.mediaPath.length > 0) {
+    const slash = q.mediaPath.lastIndexOf('/');
+    const dir = q.mediaPath.substring(0, slash + 1), file = q.mediaPath.substring(slash + 1);
+    const tries = [q.mediaPath, dir + file.toLowerCase(), dir + file.toLowerCase().replace(/ё/g, 'е')];
+    const tryLoad = (k) => {
+      if (k >= tries.length) return;
+      const img = new Image();
+      img.onload = () => { if (activePool[currentQIndex] === q) currentPortrait = img; };
+      img.onerror = () => tryLoad(k + 1);
+      img.src = encodeURI(tries[k]);
+    };
+    tryLoad(0);
+  }
+}
+function nextQuestion() {
+  currentQIndex++;
+  if (currentQIndex >= activePool.length) { saveProgress(); state = ScreenState.QUIZ_SUMMARY; return; }
+  loadQuestionMedia();
+}
+
+function renderNamingScreen(g2) {
+        g2.setPaint(new GradientPaint(0, 0, new Color(18, 28, 42), 0, WIN_H, new Color(34, 52, 74)));
+        g2.fillRect(0, 0, WIN_W, WIN_H);
+
+        drawBelarusFlag(g2, WIN_W / 2 - 90, 110, 180, 90, false);
+        drawCenteredText(g2, "CREATE BELARUS TOWN!", WIN_W / 2, 265, new Font("SansSerif", Font.BOLD, 32), new Color(255, 220, 70));
+        drawCenteredText(g2, "Стройте и улучшайте дома — растите современный город", WIN_W / 2, 305, new Font("SansSerif", Font.PLAIN, 15), new Color(200, 220, 235));
+        drawCenteredText(g2, "Введите название вашего поселения:", WIN_W / 2, 395, new Font("SansSerif", Font.PLAIN, 19), Color.WHITE);
+
+        g2.setColor(new Color(35, 52, 72));
+        g2.fill(new RoundRectangle2D(70, 425, 400, 60, 14, 14));
+        g2.setColor(new Color(210, 45, 48));
+        g2.setStroke(new BasicStroke(3));
+        g2.draw(new RoundRectangle2D(70, 425, 400, 60, 14, 14));
+
+        let cursor = ((Math.trunc((animTime * 2))) % 2 == 0) ? "|" : "";
+        drawCenteredText(g2, townName + cursor, WIN_W / 2, 463, new Font("SansSerif", Font.BOLD, 25), Color.WHITE);
+
+        drawButton(g2, new Rectangle(110, 520, 320, 65), "ОСНОВАТЬ ГОРОД", new Color(35, 145, 75));
+    }
+
+const _sky = { lvl: 0, cv: null };
+function getSky(L) {
+        if (_sky.lvl === L) return _sky.cv;
+        const cv = document.createElement('canvas'); cv.width = WIN_W * 2; cv.height = 1440;
+        const c = cv.getContext('2d'); c.scale(2, 2);
+        const lk = LOOK[L], gr = c.createLinearGradient(0, 0, 0, 720);
+        gr.addColorStop(0, rgb(lk.s[0]).css()); gr.addColorStop(1, rgb(lk.s[1]).css());
+        c.fillStyle = gr; c.fillRect(0, 0, WIN_W, 720);
+        if (L >= 10) {
+            let seed = 7 + L; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            for (let i = 0; i < 70; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.35 + rnd() * 0.5) + ')'; const r = rnd() < 0.15 ? 2 : 1; c.fillRect(rnd() * WIN_W, rnd() * 420, r, r); }
+        }
+        if (L >= 12) {
+            const g2c = c.createLinearGradient(0, 380, 0, 720); g2c.addColorStop(0, 'rgba(0,255,230,0)'); g2c.addColorStop(1, 'rgba(255,40,160,0.28)');
+            c.fillStyle = g2c; c.fillRect(0, 380, WIN_W, 340);
+        }
+        _sky.lvl = L; _sky.cv = cv; return cv;
+    }
+
+function drawCloud(g2, x, y, s, col) {
+        g2.setColor(col);
+        g2.fillOval(Math.trunc(x), Math.trunc(y), Math.trunc(90 * s), Math.trunc(30 * s));
+        g2.fillOval(Math.trunc(x + 18 * s), Math.trunc(y - 14 * s), Math.trunc(52 * s), Math.trunc(34 * s));
+        g2.fillOval(Math.trunc(x + 46 * s), Math.trunc(y - 6 * s), Math.trunc(56 * s), Math.trunc(28 * s));
+    }
+
+function drawSmoke(g2, x, y) {
+        for (let k = 0; k < 4; k++) {
+            const t = (animTime * 0.45 + k * 0.25) % 1, r = 6 + t * 15;
+            g2.setColor(new Color(150, 150, 160, Math.trunc(150 * (1 - t))));
+            g2.fillOval(Math.trunc(x + Math.sin(animTime * 1.3 + k) * 6 + t * 18 - r / 2), Math.trunc(y - t * 80 - r / 2), Math.trunc(r), Math.trunc(r));
+        }
+    }
+
+function drawFactory(g2, x, y, w, h) {
+        g2.setPaint(new GradientPaint(x, y, new Color(196, 104, 78), x + w, y + h, new Color(126, 62, 48)));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h));
+        g2.setColor(new Color(92, 50, 42));
+        const n = Math.max(2, Math.floor(w / 46));
+        for (let i = 0; i < n; i++) { const sx = x + i * w / n; g2.fill(new Polygon([Math.trunc(sx), Math.trunc(sx + w / n), Math.trunc(sx + w / n)], [Math.trunc(y), Math.trunc(y - 28), Math.trunc(y)], 3)); }
+        const cx = Math.trunc(x + w - 34);
+        g2.setColor(new Color(150, 76, 58)); g2.fillRect(cx, Math.trunc(y - 125), 22, 125);
+        g2.setColor(new Color(236, 232, 222)); g2.fillRect(cx, Math.trunc(y - 100), 22, 7); g2.fillRect(cx, Math.trunc(y - 74), 22, 7);
+        drawSmoke(g2, cx + 11, y - 127);
+        for (let r = 0; r < Math.floor((h - 20) / 62); r++) for (let c = 0; c < Math.floor((w - 40) / 34); c++) {
+            g2.setColor((r + c) % 3 == 1 ? new Color(255, 226, 140) : new Color(66, 82, 104));
+            g2.fillRect(Math.trunc(x + 18 + c * 34), Math.trunc(y + 20 + r * 62), 22, 34);
+        }
+    }
+
+function drawPanelBlock(g2, x, y, w, h, col) {
+        g2.setPaint(new GradientPaint(x, y, col.brighter(), x + w, y + h, col.darker()));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h));
+        g2.setColor(new Color(0, 0, 0, 45));
+        for (let r = 1; r < Math.floor(h / 36); r++) g2.fillRect(Math.trunc(x), Math.trunc(y + r * 36 - 3), Math.trunc(w), 2);
+        for (let r = 0; r < Math.floor((h - 14) / 36); r++) for (let c = 0; c < Math.floor((w - 12) / 30); c++) {
+            g2.setColor((r * 3 + c * 5) % 7 < 3 ? new Color(255, 224, 140) : new Color(88, 108, 132));
+            g2.fillRect(Math.trunc(x + 10 + c * 30), Math.trunc(y + 10 + r * 36), 18, 22);
+        }
+        g2.setColor(new Color(90, 94, 100)); g2.fillRect(Math.trunc(x - 4), Math.trunc(y - 7), Math.trunc(w + 8), 8);
+    }
+
+function drawStall(g2, x, y) {
+        g2.setColor(new Color(0, 0, 0, 50)); g2.fillOval(Math.trunc(x - 4), Math.trunc(y + 40), 90, 12);
+        g2.setColor(new Color(136, 92, 52)); g2.fillRect(Math.trunc(x), Math.trunc(y + 18), 82, 28);
+        g2.setColor(new Color(100, 66, 36)); g2.fillRect(Math.trunc(x + 2), Math.trunc(y - 8), 4, 30); g2.fillRect(Math.trunc(x + 76), Math.trunc(y - 8), 4, 30);
+        for (let i = 0; i < 6; i++) { g2.setColor(i % 2 ? Color.WHITE : new Color(210, 44, 48)); g2.fillRect(Math.trunc(x - 4 + i * 15), Math.trunc(y - 14), 15, 14); }
+        g2.setColor(new Color(236, 170, 50)); g2.fillOval(Math.trunc(x + 10), Math.trunc(y + 10), 14, 10); g2.fillOval(Math.trunc(x + 28), Math.trunc(y + 10), 14, 10);
+        g2.setColor(new Color(200, 60, 50)); g2.fillOval(Math.trunc(x + 50), Math.trunc(y + 10), 14, 10);
+    }
+
+function drawPalisade(g2, x, y, w) {
+        for (let px = 0; px < w; px += 13) {
+            g2.setColor(new Color(112 + (px % 3) * 8, 78, 46));
+            g2.fillRect(Math.trunc(x + px), Math.trunc(y), 11, 52);
+            g2.fill(new Polygon([Math.trunc(x + px), Math.trunc(x + px + 5.5), Math.trunc(x + px + 11)], [Math.trunc(y), Math.trunc(y - 12), Math.trunc(y)], 3));
+        }
+    }
+
+function slotX(i) { return 30 + SLOT_W * (i + 0.5); }
+function renderBelarusCity(g2) {
+        const lk = LOOK[2], M = WIN_W + 280;
+        g2.drawImage(getSky(2), 0, 0, WIN_W, 720);
+        const cc = new Color(255, 255, 255, 170);
+        for (let i = 0; i < 5; i++) {
+            const cx = (((i * 260 + animTime * (7 + i * 3) - cameraX * 0.1) % M) + M) % M - 140;
+            drawCloud(g2, cx, 70 + i * 46, 0.8 + (i % 3) * 0.25, cc);
+        }
+        g2.setColor(new Color(40, 50, 60, 170)); g2.setStroke(new BasicStroke(2));
+        for (let i = 0; i < 3; i++) {
+            const bx = ((animTime * 34 + i * 190) % (WIN_W + 160)) - 80, by = 150 + i * 36 + Math.sin(animTime * 5 + i) * 4, fl = Math.sin(animTime * 9 + i) * 3;
+            g2.drawLine(Math.trunc(bx - 8), Math.trunc(by - fl), Math.trunc(bx), Math.trunc(by));
+            g2.drawLine(Math.trunc(bx), Math.trunc(by), Math.trunc(bx + 8), Math.trunc(by - fl));
+        }
+        g2.setColor(new Color(255, 235, 135, 225));
+        g2.fillOval(Math.trunc(380 - cameraX * 0.02), 125, 96, 96);
+
+        const sh = -cameraX * 0.35, j0 = Math.floor(-sh / 70);
+        g2.setColor(new Color(150, 172, 204, 170));
+        for (let i = 0; i < 10; i++) {
+            const j = j0 + i, bw = 46 + (j * 37) % 38, bh = 70 + (j * 53) % 130;
+            g2.fillRect(Math.trunc(j * 70 + sh - 60), 640 - bh, bw, bh + 60);
+        }
+        const midShift = -cameraX * 0.5, hb = ((midShift % 160) + 160) % 160 - 200;
+        g2.setColor(rgb(lk.h));
+        for (let i = 0; i < 6; i++) g2.fillOval(Math.trunc(hb + i * 160), 585, 270, 265);
+        const p0 = Math.floor(-midShift / 68);
+        for (let i = 0; i < 11; i++) { const k = p0 + i; drawPineTree(g2, Math.trunc(k * 68 + midShift), 610 + (k % 3) * 10, 0.72); }
+
+        g2.setColor(rgb(lk.g)); g2.fillRect(0, 680, WIN_W, 280);
+        g2.setColor(new Color(176, 178, 176)); g2.fillRect(0, 686, WIN_W, 10);
+        g2.setColor(new Color(58, 62, 72)); g2.fillRect(0, 696, WIN_W, 56);
+        g2.setColor(new Color(235, 225, 190, 210));
+        for (let k = Math.floor(cameraX / 65); k < Math.floor(cameraX / 65) + 10; k++) g2.fillRect(Math.trunc(k * 65 + 20 - cameraX), 721, 34, 5);
+        for (let k = Math.floor(cameraX / 220); k < Math.floor(cameraX / 220) + 4; k++) drawStreetLamp(g2, k * 220 + 90 - cameraX, 696, false);
+
+        g2.setColor(new Color(215, 38, 45, 205));
+        for (let k = Math.floor(cameraX / 40); k < Math.floor(cameraX / 40) + 15; k++) {
+            const rx = Math.trunc(k * 40 + 10 - cameraX);
+            g2.fill(new Polygon([rx, rx + 10, rx + 20, rx + 10], [790, 800, 810, 800], 4));
+        }
+
+        const bounceY = -(Math.sin(cityBounce * Math.PI)) * 10, gy = 685 + bounceY;
+        for (let i = 0; i < SLOTS; i++) {
+            const cx = slotX(i) - cameraX;
+            if (cx < -170 || cx > WIN_W + 170) continue;
+            if (i < buildings.length) {
+                const b = buildings[i];
+                BUILD[b.t].draw(g2, cx, gy);
+                g2.setColor(new Color(10, 16, 28, 215)); g2.fillRoundRect(Math.trunc(cx - 26), 702, 52, 20, 10, 10);
+                drawCenteredText(g2, '\u2605 ' + b.l, cx, 717, new Font('SansSerif', Font.BOLD, 13), b.l >= MAX_LEVEL ? new Color(255, 90, 190) : (b.l >= 5 ? new Color(255, 205, 50) : new Color(200, 225, 245)));
+            } else {
+                g2.setColor(new Color(200, 202, 198)); g2.fillRoundRect(Math.trunc(cx - 84), 672, 168, 12, 6, 6);
+                g2.setColor(new Color(100, 76, 46)); g2.fillRect(Math.trunc(cx - 2), 636, 4, 40);
+                g2.setColor(new Color(255, 205, 50)); g2.fillRoundRect(Math.trunc(cx - 44), 622, 88, 24, 7, 7);
+                drawCenteredText(g2, 'УЧАСТОК', cx, 639, new Font('SansSerif', Font.BOLD, 12), new Color(70, 50, 10));
+            }
+        }
+    drawNpcs(g2);
+    }
+
+function renderLevelArchitecture(g2, centerX, bounceY) {
+        switch (cityLevel) {
+            case 1: {
+                drawPineTree(g2, centerX - 270, 645, 1.0);
+                drawWoodenHut(g2, centerX - 85, 545 + bounceY, 170, 140, true);
+                drawSmoke(g2, centerX + 39, 533 + bounceY);
+                drawFlagpole(g2, centerX + 125, 505 + bounceY, 180, 88, 46, false);
+                drawBirchTree(g2, centerX - 190, 555);
+                drawBirchTree(g2, centerX + 245, 560);
+             break; }
+            case 2: {
+                drawWoodenHut(g2, centerX - 330, 565 + bounceY, 145, 120, false);
+                drawWoodenHut(g2, centerX - 95, 535 + bounceY, 190, 150, true);
+                drawWoodenHut(g2, centerX + 165, 560 + bounceY, 155, 125, false);
+                drawWaterTower(g2, centerX + 365, 480 + bounceY);
+                drawFlagpole(g2, centerX - 135, 485 + bounceY, 200, 95, 50, false);
+                drawBirchTree(g2, centerX - 440, 560);
+                drawBirchTree(g2, centerX + 465, 560);
+             break; }
+            case 3: {
+                drawWoodenHut(g2, centerX - 430, 560 + bounceY, 150, 125, true);
+                drawBuilding(g2, centerX - 230, 495 + bounceY, 165, 190, new Color(224, 198, 162), new Color(172, 72, 52), true);
+                drawWoodenHut(g2, centerX - 25, 545 + bounceY, 175, 140, true);
+                drawWaterTower(g2, centerX + 210, 475 + bounceY);
+                drawStall(g2, centerX - 560, 650);
+                drawStall(g2, centerX + 300, 655);
+                drawBirchTree(g2, centerX + 340, 555);
+                drawPineTree(g2, centerX + 430, 645, 1.0);
+             break; }
+            case 4: {
+                drawStall(g2, centerX - 575, 650);
+                drawWoodenHut(g2, centerX - 470, 560 + bounceY, 150, 125, true);
+                drawSmoke(g2, centerX - 360, 548 + bounceY);
+                drawWoodenHut(g2, centerX - 265, 540 + bounceY, 175, 145, true);
+                drawWoodenHut(g2, centerX - 45, 555 + bounceY, 160, 130, true);
+                drawSmoke(g2, centerX + 72, 543 + bounceY);
+                drawWoodenHut(g2, centerX + 155, 565 + bounceY, 150, 120, false);
+                drawStall(g2, centerX + 335, 655);
+                drawBirchTree(g2, centerX + 440, 555);
+             break; }
+            case 5: {
+                drawPalisade(g2, centerX - 560, 648, 960);
+                drawBuilding(g2, centerX - 490, 480 + bounceY, 160, 205, new Color(228, 204, 168), new Color(166, 66, 48), true);
+                drawCathedral(g2, centerX - 295, 415 + bounceY, 0.88);
+                drawBuilding(g2, centerX - 80, 470 + bounceY, 180, 215, new Color(240, 226, 196), new Color(152, 62, 46), true);
+                drawBuilding(g2, centerX + 135, 485 + bounceY, 165, 200, new Color(212, 186, 150), new Color(172, 72, 52), true);
+                drawFlagpole(g2, centerX + 350, 475 + bounceY, 210, 96, 50, false);
+             break; }
+            case 6: {
+                drawBuilding(g2, centerX - 495, 470 + bounceY, 155, 215, new Color(236, 216, 184), new Color(160, 62, 45), true);
+                drawCathedral(g2, centerX - 305, 380 + bounceY, 1.0);
+                drawTownHall(g2, centerX - 80, 355 + bounceY, 1.0);
+                drawBuilding(g2, centerX + 135, 455 + bounceY, 175, 230, new Color(224, 196, 158), new Color(156, 58, 44), true);
+                drawBirchTree(g2, centerX + 365, 550);
+             break; }
+            case 7: {
+                drawBuilding(g2, centerX - 510, 455 + bounceY, 150, 230, new Color(232, 208, 174), new Color(164, 65, 48), true);
+                drawCathedral(g2, centerX - 325, 385 + bounceY, 0.95);
+                drawTownHall(g2, centerX - 105, 350 + bounceY, 1.02);
+                drawBuilding(g2, centerX + 115, 445 + bounceY, 165, 240, new Color(214, 188, 154), new Color(158, 60, 44), true);
+                drawBuilding(g2, centerX + 315, 430 + bounceY, 140, 255, new Color(206, 176, 140), new Color(120, 52, 44), true);
+                drawStall(g2, centerX - 560, 655); drawStall(g2, centerX + 480, 655);
+             break; }
+            case 8: {
+                drawFactory(g2, centerX - 530, 470 + bounceY, 170, 215);
+                drawFactory(g2, centerX - 335, 495 + bounceY, 160, 190);
+                drawTownHall(g2, centerX - 130, 365 + bounceY, 0.94);
+                drawFactory(g2, centerX + 70, 465 + bounceY, 190, 220);
+                drawWaterTower(g2, centerX + 275, 470 + bounceY);
+             break; }
+            case 9: {
+                drawPanelBlock(g2, centerX - 535, 385 + bounceY, 140, 300, new Color(176, 178, 172));
+                drawPanelBlock(g2, centerX - 365, 340 + bounceY, 150, 345, new Color(164, 168, 166));
+                drawTownHall(g2, centerX - 150, 350 + bounceY, 0.98);
+                drawPanelBlock(g2, centerX + 100, 325 + bounceY, 165, 360, new Color(170, 172, 166));
+                drawPanelBlock(g2, centerX + 300, 385 + bounceY, 150, 300, new Color(158, 164, 166));
+             break; }
+            case 10: {
+                drawSkyscraper(g2, centerX - 535, 335 + bounceY, 145, 350, new Color(68, 98, 136), false);
+                drawSkyscraper(g2, centerX - 360, 265 + bounceY, 155, 420, new Color(54, 84, 124), false);
+                drawNationalLibrary(g2, centerX - 165, 370 + bounceY, 0.92, false);
+                drawSkyscraper(g2, centerX + 105, 225 + bounceY, 175, 460, new Color(46, 76, 116), false);
+                drawSkyscraper(g2, centerX + 315, 310 + bounceY, 155, 375, new Color(62, 92, 132), false);
+             break; }
+            case 11: {
+                drawSkyscraper(g2, centerX - 540, 310 + bounceY, 150, 375, new Color(52, 82, 122), false);
+                drawSkyscraper(g2, centerX - 360, 235 + bounceY, 160, 450, new Color(42, 70, 112), false);
+                drawNationalLibrary(g2, centerX - 165, 360 + bounceY, 0.98, false);
+                drawSkyscraper(g2, centerX + 110, 195 + bounceY, 180, 490, new Color(36, 62, 102), false);
+                drawFlagpole(g2, centerX + 195, 125 + bounceY, 70, 105, 54, false);
+                drawSkyscraper(g2, centerX + 325, 280 + bounceY, 160, 405, new Color(48, 76, 118), false);
+             break; }
+            case 12: {
+                drawSkyscraper(g2, centerX - 550, 275 + bounceY, 150, 410, new Color(26, 32, 56), true);
+                drawSkyscraper(g2, centerX - 370, 210 + bounceY, 165, 475, new Color(22, 28, 50), true);
+                drawNationalLibrary(g2, centerX - 170, 355 + bounceY, 1.0, true);
+                drawSkyscraper(g2, centerX + 115, 175 + bounceY, 185, 510, new Color(18, 24, 46), true);
+                drawSkyscraper(g2, centerX + 335, 255 + bounceY, 160, 430, new Color(26, 32, 56), true);
+                drawFlyingCars(g2, centerX, 280, 1);
+             break; }
+            case 13: {
+                drawSkyscraper(g2, centerX - 555, 250 + bounceY, 155, 435, new Color(22, 26, 48), true);
+                drawSkyscraper(g2, centerX - 375, 180 + bounceY, 170, 505, new Color(18, 22, 42), true);
+                drawNationalLibrary(g2, centerX - 172, 348 + bounceY, 1.02, true);
+                drawSkyscraper(g2, centerX + 115, 150 + bounceY, 195, 535, new Color(16, 20, 40), true);
+                drawNeonBillboardFlag(g2, centerX + 132, 215 + bounceY, 160, 84);
+                drawSkyscraper(g2, centerX + 345, 230 + bounceY, 165, 455, new Color(22, 26, 48), true);
+                drawFlyingCars(g2, centerX, 255, 2);
+             break; }
+            case 14: {
+                drawSkyscraper(g2, centerX - 560, 225 + bounceY, 155, 460, new Color(20, 24, 46), true);
+                drawSkyscraper(g2, centerX - 380, 155 + bounceY, 170, 530, new Color(16, 20, 40), true);
+                drawNationalLibrary(g2, centerX - 175, 342 + bounceY, 1.04, true);
+                drawSkyscraper(g2, centerX + 115, 125 + bounceY, 200, 560, new Color(14, 18, 38), true);
+                drawNeonBillboardFlag(g2, centerX + 135, 195 + bounceY, 160, 84);
+                drawSkyscraper(g2, centerX + 350, 205 + bounceY, 165, 480, new Color(20, 24, 46), true);
+                drawSkyBridge(g2, centerX - 210, 320 + bounceY, 120);
+                drawFlyingCars(g2, centerX, 230, 3);
+             break; }
+            default: {
+                drawSkyscraper(g2, centerX - 565, 205 + bounceY, 160, 480, new Color(18, 22, 44), true);
+                drawSkyscraper(g2, centerX - 380, 135 + bounceY, 175, 550, new Color(15, 18, 38), true);
+                drawNationalLibrary(g2, centerX - 178, 336 + bounceY, 1.06, true);
+                drawSkyscraper(g2, centerX + 115, 108 + bounceY, 205, 577, new Color(12, 16, 36), true);
+                drawNeonBillboardFlag(g2, centerX + 138, 180 + bounceY, 160, 84);
+                drawSkyscraper(g2, centerX + 355, 185 + bounceY, 170, 500, new Color(18, 22, 44), true);
+                drawSkyBridge(g2, centerX - 210, 305 + bounceY, 120);
+                drawSkyBridge(g2, centerX + 30, 275 + bounceY, 95);
+                drawFlyingCars(g2, centerX, 210, 4);
+            }
+        }
+    }
+
+function drawFlagpole(g2, x, y, poleHeight, flagW, flagH, neon) {
+        g2.setColor(new Color(210, 215, 222));
+        g2.fillRect(Math.trunc((x - 3)), Math.trunc(y), 6, Math.trunc(poleHeight));
+        g2.setColor(new Color(255, 215, 70));
+        g2.fillOval(Math.trunc((x - 5)), Math.trunc((y - 5)), 10, 10);
+        drawBelarusFlag(g2, x + 3, y + 4, flagW, flagH, neon);
+    }
+
+function drawNeonBillboardFlag(g2, x, y, w, h) {
+        g2.setColor(new Color(10, 15, 30, 235));
+        g2.fillRect(Math.trunc((x - 5)), Math.trunc((y - 5)), Math.trunc((w + 10)), Math.trunc((h + 10)));
+        g2.setColor(new Color(0, 255, 235));
+        g2.setStroke(new BasicStroke(3));
+        g2.drawRect(Math.trunc((x - 5)), Math.trunc((y - 5)), Math.trunc((w + 10)), Math.trunc((h + 10)));
+        drawBelarusFlag(g2, x, y, w, h, true);
+    }
+
+function drawBelarusFlag(g2, x, y, w, h, neon) {
+        let wave = (Math.sin(animTime * 4.5)) * 2.5;
+        let ornW = w * 0.14;
+
+        g2.setColor(Color.WHITE);
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(ornW), Math.trunc(h));
+
+        g2.setColor(new Color(215, 35, 42));
+        let diamonds = 4;
+        let stepY = h / diamonds;
+        for (let i = 0; i < diamonds; i++) {
+            let cx = Math.trunc((x + ornW * 0.5));
+            let cy = Math.trunc((y + i * stepY + stepY * 0.5));
+            let r = Math.max(3, Math.trunc((stepY * 0.3)));
+            let rh = new Polygon([cx, cx + r, cx, cx - r], [cy - r, cy, cy + r, cy], 4);
+            g2.fill(rh);
+        }
+
+        g2.setColor(neon ? new Color(255, 45, 65) : new Color(212, 38, 44));
+        g2.fillRect(Math.trunc((x + ornW)), Math.trunc((y + wave * 0.4)), Math.trunc((w - ornW)), Math.trunc((h * 0.66)));
+
+        g2.setColor(neon ? new Color(0, 235, 115) : new Color(0, 155, 65));
+        g2.fillRect(Math.trunc((x + ornW)), Math.trunc((y + h * 0.66 + wave * 0.4)), Math.trunc((w - ornW)), Math.trunc((h * 0.34)));
+    }
+
+function drawWoodenHut(g2, x, y, w, h, detailed) {
+        let wallY = y + h * 0.36;
+        let wallH = h * 0.64;
+
+        g2.setColor(new Color(0, 0, 0, 55));
+        g2.fillOval(Math.trunc((x - 10)), Math.trunc((y + h - 8)), Math.trunc((w + 20)), 16);
+
+        g2.setPaint(new GradientPaint(x, wallY, new Color(178, 122, 68), x + w, wallY, new Color(138, 90, 48)));
+        g2.fillRect(Math.trunc(x), Math.trunc(wallY), Math.trunc(w), Math.trunc(wallH));
+
+        if (detailed) {
+            g2.setColor(new Color(108, 66, 34, 150));
+            g2.setStroke(new BasicStroke(1.5));
+            for (let ly = Math.trunc((wallY + 12)); ly < y + h; ly += 12) {
+                g2.drawLine(Math.trunc(x), ly, Math.trunc((x + w)), ly);
+            }
+        }
+        g2.setColor(new Color(88, 52, 26));
+        g2.setStroke(new BasicStroke(2));
+        g2.drawRect(Math.trunc(x), Math.trunc(wallY), Math.trunc(w), Math.trunc(wallH));
+
+        g2.setColor(new Color(125, 68, 54));
+        g2.fillRect(Math.trunc((x + w * 0.68)), Math.trunc((y - 12)), 16, 26);
+
+        let roof = new Polygon(
+            [Math.trunc((x - 14)), Math.trunc((x + w / 2)), Math.trunc((x + w + 14))],
+            [Math.trunc(wallY), Math.trunc(y), Math.trunc(wallY)],
+            3
+        );
+        g2.setPaint(new GradientPaint(x, y, new Color(152, 68, 48), x, wallY, new Color(106, 44, 32)));
+        g2.fill(roof);
+        g2.setColor(new Color(78, 32, 24));
+        g2.draw(roof);
+
+        for (let i = 0; i < 2; i++) {
+            let wx = Math.trunc((x + 22 + i * (w - 72)));
+            let wy = Math.trunc((wallY + 18));
+            g2.setColor(new Color(245, 248, 255));
+            g2.fillRect(wx - 3, wy - 3, 34, 38);
+            g2.setColor(new Color(255, 226, 128));
+            g2.fillRect(wx, wy, 28, 32);
+            g2.setColor(new Color(115, 72, 38));
+            g2.drawLine(wx + 14, wy, wx + 14, wy + 32);
+            g2.drawLine(wx, wy + 16, wx + 28, wy + 16);
+        }
+    }
+
+function drawWaterTower(g2, x, y) {
+        g2.setColor(new Color(115, 92, 72));
+        for (let i = 0; i < 4; i++) {
+            let lx = Math.trunc((x + 6 + i * 11));
+            g2.drawLine(lx, Math.trunc((y + 52)), lx + (i < 2 ? -5 : 5), Math.trunc((y + 200)));
+        }
+        g2.setColor(new Color(138, 144, 154));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), 48, 56);
+        g2.setColor(new Color(95, 102, 112));
+        for (let by = Math.trunc((y + 10)); by < y + 52; by += 14) {
+            g2.fillRect(Math.trunc((x - 2)), by, 52, 4);
+        }
+        let cap = new Polygon([Math.trunc((x - 4)), Math.trunc((x + 24)), Math.trunc((x + 52))], [Math.trunc(y), Math.trunc((y - 22)), Math.trunc(y)], 3);
+        g2.setColor(new Color(165, 62, 50));
+        g2.fill(cap);
+    }
+
+function drawStreetLamp(g2, x, groundY, lit) {
+        g2.setColor(new Color(55, 62, 72));
+        g2.fillRect(Math.trunc((x - 2)), Math.trunc((groundY - 58)), 4, 58);
+        g2.fillRect(Math.trunc((x - 2)), Math.trunc((groundY - 58)), 14, 3);
+        if (lit) {
+            g2.setColor(new Color(255, 232, 130, 85));
+            g2.fillOval(Math.trunc((x - 4)), Math.trunc((groundY - 66)), 28, 28);
+        }
+        g2.setColor(lit ? new Color(255, 240, 165) : new Color(185, 195, 205));
+        g2.fillRect(Math.trunc((x + 8)), Math.trunc((groundY - 56)), 8, 6);
+    }
+
+function drawPineTree(g2, x, y, scale) {
+        let trunkW = Math.max(4, Math.trunc((8 * scale)));
+        let trunkH = Math.max(12, Math.trunc((24 * scale)));
+        g2.setColor(new Color(98, 64, 38));
+        g2.fillRect(Math.trunc((x - trunkW / 2)), Math.trunc((y - trunkH)), trunkW, trunkH);
+
+        for (let tier = 0; tier < 3; tier++) {
+            let ty = y - trunkH - tier * (18 * scale);
+            let halfW = (28 - tier * 5.5) * scale;
+            let h = 30 * scale;
+            let cone = new Polygon(
+                [Math.trunc((x - halfW)), Math.trunc(x), Math.trunc((x + halfW))],
+                [Math.trunc(ty), Math.trunc((ty - h)), Math.trunc(ty)],
+                3
+            );
+            g2.setColor(new Color(34 + tier * 8, 108 + tier * 14, 54 + tier * 6));
+            g2.fill(cone);
+        }
+    }
+
+function drawBirchTree(g2, x, y) {
+        g2.setColor(new Color(0, 0, 0, 45));
+        g2.fillOval(Math.trunc((x - 16)), Math.trunc((y + 118)), 42, 10);
+
+        g2.setColor(new Color(244, 244, 248));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), 10, 125);
+        g2.setColor(new Color(32, 34, 40));
+        for (let i = 0; i < 5; i++) {
+            g2.fillRect(Math.trunc((x + (i % 2) * 4)), Math.trunc((y + 16 + i * 21)), 6, 4);
+        }
+        g2.setColor(new Color(62, 152, 62));
+        g2.fillOval(Math.trunc((x - 42)), Math.trunc((y - 62)), 62, 62);
+        g2.setColor(new Color(84, 182, 76));
+        g2.fillOval(Math.trunc((x - 12)), Math.trunc((y - 72)), 68, 68);
+        g2.fillOval(Math.trunc((x - 24)), Math.trunc((y - 44)), 58, 54);
+    }
+
+function drawBuilding(g2, x, y, w, h, wall, roofCol, columns) {
+        g2.setColor(new Color(0, 0, 0, 42));
+        g2.fillRect(Math.trunc((x + w - 18)), Math.trunc(y), 18, Math.trunc(h));
+
+        g2.setPaint(new GradientPaint(x, y, wall.brighter(), x + w, y + h, wall.darker()));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h));
+
+        let roof = new Polygon(
+            [Math.trunc((x - 10)), Math.trunc((x + w / 2)), Math.trunc((x + w + 10))],
+            [Math.trunc(y), Math.trunc((y - 46)), Math.trunc(y)],
+            3
+        );
+        g2.setColor(roofCol);
+        g2.fill(roof);
+        g2.setColor(new Color(245, 242, 235));
+        g2.fillRect(Math.trunc((x - 6)), Math.trunc((y - 5)), Math.trunc((w + 12)), 6);
+
+        if (columns) {
+            g2.setColor(new Color(248, 245, 238, 190));
+            g2.fillRect(Math.trunc((x + 12)), Math.trunc(y), 7, Math.trunc(h));
+            g2.fillRect(Math.trunc((x + w - 19)), Math.trunc(y), 7, Math.trunc(h));
+        }
+
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+                let wx = Math.trunc((x + 24 + c * 42));
+                let wy = Math.trunc((y + 22 + r * 54));
+                if (wx + 24 < x + w - 12 && wy + 32 < y + h - 8) {
+                    g2.setColor(new Color(255, 232, 152));
+                    g2.fillRect(wx, wy, 24, 32);
+                    g2.setColor(new Color(90, 75, 65));
+                    g2.drawRect(wx, wy, 24, 32);
+                    g2.drawLine(wx + 12, wy, wx + 12, wy + 32);
+                }
+            }
+        }
+    }
+
+function drawCathedral(g2, x, y, scale) {
+        let w = Math.trunc((176 * scale));
+        let h = Math.trunc((305 * scale));
+
+        g2.setPaint(new GradientPaint(x, y, new Color(252, 250, 245), x + w, y, new Color(216, 214, 208)));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), w, h);
+
+        g2.setColor(new Color(185, 182, 175));
+        for (let i = 1; i < 4; i++) {
+            let px = Math.trunc((x + i * (w / 4)));
+            g2.drawLine(px, Math.trunc(y), px, Math.trunc((y + h)));
+        }
+
+        let pediment = new Polygon(
+            [Math.trunc((x + w * 0.2)), Math.trunc((x + w * 0.5)), Math.trunc((x + w * 0.8))],
+            [Math.trunc(y), Math.trunc((y - 44 * scale)), Math.trunc(y)],
+            3
+        );
+        g2.setColor(new Color(242, 238, 228));
+        g2.fill(pediment);
+
+        g2.setColor(new Color(52, 128, 92));
+        g2.fillArc(Math.trunc((x + w * 0.32)), Math.trunc((y - 82 * scale)), Math.trunc((w * 0.36)), Math.trunc((72 * scale)), 0, 180);
+
+        for (let i = 0; i < 2; i++) {
+            let tx = Math.trunc((x + i * (w - 38 * scale)));
+            let ty = Math.trunc((y - 92 * scale));
+            let tw = Math.trunc((38 * scale));
+            let th = Math.trunc((92 * scale));
+            g2.setColor(new Color(248, 246, 240));
+            g2.fillRect(tx, ty, tw, th);
+            let dome = new Polygon([tx - 4, tx + tw / 2, tx + tw + 4], [ty, ty - Math.trunc((48 * scale)), ty], 3);
+            g2.setColor(new Color(55, 130, 95));
+            g2.fill(dome);
+        }
+
+        g2.setColor(new Color(115, 165, 205));
+        for (let row = 0; row < 2; row++) {
+            for (let col = 0; col < 3; col++) {
+                let ox = Math.trunc((x + 26 * scale + col * 44 * scale));
+                let oy = Math.trunc((y + 42 * scale + row * 95 * scale));
+                g2.fillRoundRect(ox, oy, Math.trunc((22 * scale)), Math.trunc((54 * scale)), 16, 16);
+            }
+        }
+    }
+
+function drawTownHall(g2, x, y, scale) {
+        let w = Math.trunc((154 * scale));
+        let h = Math.trunc((335 * scale));
+
+        g2.setPaint(new GradientPaint(x, y, new Color(246, 236, 216), x + w, y, new Color(214, 198, 174)));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), w, h);
+
+        g2.setColor(Color.WHITE);
+        for (let i = 0; i < 4; i++) {
+            let cx = Math.trunc((x + 18 * scale + i * 34 * scale));
+            g2.fillRect(cx, Math.trunc((y + h - 85 * scale)), Math.trunc((8 * scale)), Math.trunc((85 * scale)));
+        }
+
+        let towerW = Math.trunc((66 * scale));
+        let towerH = Math.trunc((112 * scale));
+        let towerX = Math.trunc((x + (w - towerW) / 2));
+        let towerY = Math.trunc((y - towerH));
+        g2.setColor(new Color(248, 242, 228));
+        g2.fillRect(towerX, towerY, towerW, towerH);
+
+        let clockR = Math.trunc((22 * scale));
+        let clockCx = towerX + towerW / 2;
+        let clockCy = towerY + Math.trunc((34 * scale));
+        g2.setColor(Color.WHITE);
+        g2.fillOval(clockCx - clockR, clockCy - clockR, clockR * 2, clockR * 2);
+        g2.setColor(new Color(35, 38, 45));
+        g2.setStroke(new BasicStroke(2));
+        g2.drawOval(clockCx - clockR, clockCy - clockR, clockR * 2, clockR * 2);
+        g2.drawLine(clockCx, clockCy, clockCx, clockCy - Math.trunc((14 * scale)));
+        g2.drawLine(clockCx, clockCy, clockCx + Math.trunc((11 * scale)), clockCy);
+
+        let spire = new Polygon(
+            [towerX - 4, clockCx, towerX + towerW + 4],
+            [towerY, towerY - Math.trunc((68 * scale)), towerY],
+            3
+        );
+        g2.setColor(new Color(175, 55, 45));
+        g2.fill(spire);
+        drawBelarusFlag(g2, clockCx, towerY - Math.trunc((68 * scale)), 85 * scale, 45 * scale, false);
+    }
+
+function drawNationalLibrary(g2, x, y, scale, cyber) {
+        let baseW = Math.trunc((250 * scale));
+        let baseH = Math.trunc((74 * scale));
+        let hexW = Math.trunc((220 * scale));
+        let hexH = Math.trunc((236 * scale));
+        let hexX = x + (baseW - hexW) / 2;
+
+        g2.setColor(cyber ? new Color(24, 30, 56) : new Color(152, 162, 178));
+        g2.fillRect(Math.trunc(x), Math.trunc((y + hexH)), baseW, baseH);
+        g2.setColor(cyber ? new Color(0, 255, 235, 140) : new Color(210, 220, 232));
+        g2.fillRect(Math.trunc((x - 8 * scale)), Math.trunc((y + hexH + baseH - 12 * scale)), Math.trunc((baseW + 16 * scale)), Math.trunc((12 * scale)));
+
+        let x0 = Math.trunc(hexX);
+        let x1 = Math.trunc((hexX + hexW * 0.28));
+        let x2 = Math.trunc((hexX + hexW * 0.72));
+        let x3 = Math.trunc((hexX + hexW));
+
+        let y0 = Math.trunc(y);
+        let y1 = Math.trunc((y + hexH * 0.28));
+        let y2 = Math.trunc((y + hexH * 0.72));
+        let y3 = Math.trunc((y + hexH));
+
+        let outer = new Polygon(
+            [x1, x2, x3, x3, x2, x1, x0, x0],
+            [y0, y0, y1, y2, y3, y3, y2, y1],
+            8
+        );
+
+        g2.setPaint(new GradientPaint(
+            hexX, y,
+            cyber ? new Color(36, 130, 210) : new Color(120, 198, 248),
+            hexX + hexW, y + hexH,
+            cyber ? new Color(14, 46, 96) : new Color(56, 122, 186)
+        ));
+        g2.fill(outer);
+
+        let ix0 = Math.trunc((hexX + hexW * 0.18));
+        let ix1 = Math.trunc((hexX + hexW * 0.82));
+        let iy0 = Math.trunc((y + hexH * 0.18));
+        let iy1 = Math.trunc((y + hexH * 0.82));
+        let inner = new Polygon(
+            [ix0, ix1, ix1, ix0],
+            [iy0, iy0, iy1, iy1],
+            4
+        );
+        g2.setColor(cyber ? new Color(75, 225, 255, 70) : new Color(225, 245, 255, 85));
+        g2.fill(inner);
+        g2.setColor(cyber ? new Color(0, 255, 235, 190) : new Color(235, 248, 255, 210));
+        g2.setStroke(new BasicStroke(2));
+        g2.draw(inner);
+
+        g2.drawLine(x1, y0, ix0, iy0);
+        g2.drawLine(x2, y0, ix1, iy0);
+        g2.drawLine(x2, y3, ix1, iy1);
+        g2.drawLine(x1, y3, ix0, iy1);
+
+        g2.setColor(cyber ? new Color(0, 255, 235) : new Color(225, 242, 255));
+        g2.setStroke(new BasicStroke(3.5));
+        g2.draw(outer);
+
+        if (cyber) {
+            let pulse = ((0.5 + 0.5 * Math.sin(animTime * 3.2)));
+            g2.setColor(new Color(255, 45, 165, Math.trunc((75 + 90 * pulse))));
+            g2.setStroke(new BasicStroke(2.5));
+            g2.drawLine(x0, y1, x3, y2);
+            g2.drawLine(x0, y2, x3, y1);
+        }
+    }
+
+function drawSkyscraper(g2, x, y, w, h, col, cyber) {
+        g2.setPaint(new GradientPaint(x, y, col.brighter(), x + w, y + h, col.darker()));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h));
+
+        g2.setColor(cyber ? new Color(0, 255, 235) : new Color(180, 192, 206));
+        g2.fillRect(Math.trunc((x + w / 2 - 2)), Math.trunc((y - 26)), 4, 26);
+
+        if (cyber) {
+            g2.setColor(new Color(255, 40, 160));
+            g2.setStroke(new BasicStroke(2));
+            g2.drawRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h));
+        }
+
+        let rows = Math.trunc((h / 38));
+        let cols = Math.trunc((w / 34));
+        for (let r = 1; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (cyber) {
+                    g2.setColor((r + c) % 3 == 0 ? new Color(0, 255, 235, 215) : new Color(255, 50, 160, 185));
+                } else {
+                    g2.setColor((r + c) % 2 == 0 ? new Color(255, 235, 155, 220) : new Color(135, 200, 245, 180));
+                }
+                g2.fillRect(Math.trunc((x + 14 + c * 32)), Math.trunc((y + r * 35)), 18, 22);
+            }
+        }
+    }
+
+function drawSkyBridge(g2, x, y, w) {
+        g2.setColor(new Color(28, 34, 58));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), 16);
+        g2.setColor(new Color(0, 255, 235));
+        g2.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), 3);
+        g2.setColor(new Color(255, 45, 165));
+        g2.fillRect(Math.trunc(x), Math.trunc((y + 13)), Math.trunc(w), 3);
+    }
+
+function drawFlyingCars(g2, centerX, baseY, count) {
+        for (let i = 0; i < count; i++) {
+            let leftToRight = (i % 2 == 0);
+            let speed = 150 + i * 28;
+            let offset = i * 210;
+            let rawX = ((animTime * speed + offset) % WORLD_W);
+            let cx = (leftToRight ? rawX : (WORLD_W - rawX)) - WORLD_W / 2 + centerX;
+            let cy = baseY + i * 34 + (Math.sin(animTime * 3.0 + i)) * 4;
+
+            let bodyCol = leftToRight ? new Color(0, 255, 240) : new Color(255, 45, 150);
+            let trailCol = leftToRight ? new Color(0, 255, 240, 65) : new Color(255, 45, 150, 65);
+
+            g2.setColor(trailCol);
+            let trailX = leftToRight ? Math.trunc((cx - 42)) : Math.trunc((cx + 46));
+            g2.fillRect(trailX, Math.trunc((cy + 3)), 42, 6);
+
+            g2.setColor(bodyCol);
+            g2.fillRoundRect(Math.trunc(cx), Math.trunc(cy), 46, 12, 6, 6);
+        }
+    }
+
+function renderTopBar(g2) {
+        g2.setPaint(new GradientPaint(0, 0, new Color(10, 16, 28, 245), 0, 95, new Color(24, 36, 54, 235)));
+        g2.fillRect(0, 0, WIN_W, 95);
+        g2.setColor(new Color(0, 235, 220, 150)); g2.fillRect(0, 94, WIN_W, 2);
+        g2.setPaint(new GradientPaint(20, 22, new Color(255, 232, 110), 20, 66, new Color(226, 150, 20)));
+        g2.fillOval(20, 20, 44, 44);
+        g2.setColor(new Color(170, 100, 0)); g2.setStroke(new BasicStroke(3)); g2.drawOval(20, 20, 44, 44);
+        g2.setColor(new Color(120, 70, 0)); g2.setFont(new Font("SansSerif", Font.BOLD, 20)); g2.drawString("B", 35, 49);
+        g2.setColor(new Color(255, 225, 80)); g2.setFont(new Font("SansSerif", Font.BOLD, 26)); g2.drawString(fmt(tokens), 75, 46);
+        g2.setColor(new Color(140, 230, 160)); g2.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        g2.drawString("+" + fmt(getPassiveYield()) + "/сек • клик +" + fmt(getClickYield()), 75, 66);
+        drawRightText(g2, townName, WIN_W - 20, 38, new Font("SansSerif", Font.BOLD, 19), Color.WHITE);
+        drawRightText(g2, "Построено: " + buildings.length + " из " + SLOTS, WIN_W - 20, 62, new Font("SansSerif", Font.PLAIN, 13), new Color(0, 235, 220));
+        const segW = (WIN_W - 40 - 29 * 2) / SLOTS;
+        for (let i = 0; i < SLOTS; i++) {
+            g2.setColor(i < buildings.length ? new Color(255, 205, 50) : new Color(255, 255, 255, 38));
+            g2.fillRoundRect(20 + i * (segW + 2), 79, segW, 7, 4, 4);
+        }
+    }
+
+function renderCityHUD(g2) {
+        renderTopBar(g2);
+        drawButton(g2, new Rectangle(20, 106, 56, 44), "\u2699", new Color(52, 68, 92));
+        drawButton(g2, new Rectangle(WIN_W - 145, 130, 130, 60), "КВИЗЫ", new Color(210, 42, 48));
+        drawButton(g2, new Rectangle(WIN_W - 145, 205, 130, 60), "МАГАЗИН", new Color(35, 145, 78));
+        drawButton(g2, new Rectangle(WIN_W - 145, 280, 130, 60), "ЦЕХА", new Color(120, 70, 170));
+        if (buildings.length === 0) {
+            g2.setColor(new Color(10, 16, 28, 200)); g2.fillRoundRect(40, 330, 380, 64, 16, 16);
+            drawCenteredText(g2, "Откройте МАГАЗИН и постройте", 230, 358, new Font("SansSerif", Font.BOLD, 17), Color.WHITE);
+            drawCenteredText(g2, "первый дом!", 230, 382, new Font("SansSerif", Font.BOLD, 17), new Color(255, 225, 80));
+        }
+        g2.setColor(new Color(15, 22, 34, 215)); g2.fillRect(20, WIN_H - 72, WIN_W - 40, 52);
+        drawCenteredText(g2, "Тапайте по городу (+BYN) • Тяните влево и вправо • Прогресс сохраняется",
+            WIN_W / 2, WIN_H - 41, new Font("SansSerif", Font.PLAIN, 12), new Color(220, 230, 240));
+    }
+
+function renderQuizSelectScreen(g2) {
+        drawCenteredText(g2, "ВЫБЕРИТЕ ТЕМУ КВИЗА", WIN_W / 2, 135, new Font("SansSerif", Font.BOLD, 26), new Color(255, 225, 80));
+        drawCenteredText(g2, "3 темы • За каждый верный ответ город получает BYN", WIN_W / 2, 168, new Font("SansSerif", Font.PLAIN, 15), new Color(200, 215, 230));
+
+        let titles = [
+            "1. Леса и география Беларуси",
+            "2. Поэты и классики Беларуси",
+            "3. Выдающиеся женщины Полоцка"
+        ];
+        let descs = [
+            "20 вопросов о природе, озёрах, заповедниках и истории",
+            "20 отрывков из произведений белорусских авторов",
+            "13 знаменитых полочанок: портреты и описания"
+        ];
+        let colors = [
+            new Color(34, 125, 68),
+            new Color(48, 92, 165),
+            new Color(185, 85, 40)
+        ];
+
+        for (let i = 0; i < 3; i++) {
+            let r = new Rectangle(35, 220 + i * 205, 470, 175);
+            drawButton(g2, r, "", colors[i]);
+            g2.setColor(Color.WHITE);
+            g2.setFont(new Font("SansSerif", Font.BOLD, 20));
+            g2.drawString(titles[i], 55, r.y + 56);
+            g2.setColor(new Color(235, 240, 245));
+            g2.setFont(new Font("SansSerif", Font.PLAIN, 14));
+            g2.drawString(descs[i], 55, r.y + 104);
+        }
+
+        drawButton(g2, new Rectangle(20, 860, 500, 65), "ВЕРНУТЬСЯ В ГОРОД", new Color(65, 75, 92));
+    }
+
+function renderQuizPlayScreen(g2) {
+        if ((activePool.length === 0) || currentQIndex >= activePool.length) return;
+        let q = activePool[currentQIndex];
+
+        let progressInfo = "Вопрос " + (currentQIndex + 1) + " из " + activePool.length
+            + " • Верно: " + sessionCorrectCount + " • Серия: " + quizStreak;
+        drawCenteredText(g2, progressInfo,
+            WIN_W / 2, 122, new Font("SansSerif", Font.BOLD, 15), new Color(120, 240, 150));
+
+        g2.setColor(new Color(28, 38, 54));
+        g2.fillRect(30, 145, 480, 370);
+        g2.setColor(new Color(80, 110, 150));
+        g2.setStroke(new BasicStroke(2));
+        g2.drawRect(30, 145, 480, 370);
+
+        let textStartY = 172;
+        if (q.category == Category.POLOTSK_WOMEN && currentPortrait != null) {
+            let pw = currentPortrait.naturalWidth;
+            let ph = currentPortrait.naturalHeight;
+            let scale = Math.min(135.0 / pw, 165.0 / ph);
+            let dw = Math.trunc((pw * scale));
+            let dh = Math.trunc((ph * scale));
+            g2.drawImage(currentPortrait, 48, 165, dw, dh, null);
+            drawWrappedText(g2, q.prompt, 200, 180, 290, new Font("SansSerif", Font.PLAIN, 16), Color.WHITE);
+        } else {
+            if ((q.subInfo.length > 0)) {
+                g2.setColor(new Color(255, 215, 85));
+                g2.setFont(new Font("SansSerif", Font.BOLD, 15));
+                g2.drawString(q.subInfo, 48, 172);
+                textStartY = 202;
+            }
+            drawWrappedText(g2, q.prompt, 48, textStartY, 444, new Font("SansSerif", Font.PLAIN, 18), Color.WHITE);
+        }
+
+        for (let i = 0; i < 4; i++) {
+            let optRect = new Rectangle(30, 540 + i * 78, 480, 66);
+            let btnCol = new Color(45, 62, 88);
+            if (selectedAnswer != -1) {
+                if (i == currentCorrectIndex) btnCol = new Color(35, 165, 75);
+                else if (i == selectedAnswer) btnCol = new Color(200, 45, 50);
+            }
+            drawButton(g2, optRect, "", btnCol);
+            drawWrappedText(g2, currentOptions[i], optRect.x + 16, optRect.y + 28, 448,
+                new Font("SansSerif", Font.PLAIN, 15), Color.WHITE);
+        }
+
+        drawButton(g2, new Rectangle(20, 875, 500, 55), "ЗАВЕРШИТЬ И ВЫЙТИ К ТЕМАМ", new Color(65, 75, 92));
+    }
+
+function renderQuizSummaryScreen(g2) {
+        let total = Math.max(1, activePool.length);
+        let pct = Math.trunc(Math.round((sessionCorrectCount * 100.0) / total));
+
+        const catName = ({GEOGRAPHY_FORESTS:"Леса и география Беларуси",POETS_CLASSICS:"Поэты и классики Беларуси",POLOTSK_WOMEN:"Выдающиеся женщины Полоцка"})[currentQuizCategory];
+
+        let verdict;
+        let verdictCol;
+        if (pct >= 85) {
+            verdict = "Блестящий результат! Настоящий знаток Беларуси!";
+            verdictCol = new Color(110, 245, 155);
+        } else if (pct >= 60) {
+            verdict = "Хороший результат! Отличная эрудиция!";
+            verdictCol = new Color(255, 225, 90);
+        } else {
+            verdict = "Хорошая разминка! Попробуйте закрепить тему ещё раз.";
+            verdictCol = new Color(255, 165, 110);
+        }
+
+        drawCenteredText(g2, "КВИЗ ЗАВЕРШЁН!", WIN_W / 2, 150, new Font("SansSerif", Font.BOLD, 30), new Color(255, 225, 80));
+        drawCenteredText(g2, catName, WIN_W / 2, 188, new Font("SansSerif", Font.BOLD, 17), new Color(180, 225, 255));
+
+        let card = new RoundRectangle2D(35, 220, 470, 410, 18, 18);
+        g2.setColor(new Color(26, 38, 56));
+        g2.fill(card);
+        g2.setColor(new Color(90, 130, 180));
+        g2.setStroke(new BasicStroke(2.5));
+        g2.draw(card);
+
+        drawCenteredText(g2, sessionCorrectCount + " из " + total, WIN_W / 2, 305, new Font("SansSerif", Font.BOLD, 48), Color.WHITE);
+        drawCenteredText(g2, "правильных ответов (" + pct + "%)", WIN_W / 2, 345, new Font("SansSerif", Font.PLAIN, 18), new Color(205, 220, 235));
+
+        g2.setColor(new Color(255, 255, 255, 35));
+        g2.fillRect(75, 378, 390, 2);
+
+        drawCenteredText(g2, "Заработано за квиз:", WIN_W / 2, 425, new Font("SansSerif", Font.PLAIN, 17), new Color(200, 215, 230));
+        drawCenteredText(g2, "+" + sessionEarnedTokens + " BYN", WIN_W / 2, 472, new Font("SansSerif", Font.BOLD, 34), new Color(110, 245, 155));
+
+        drawCenteredText(g2, "Текущая серия: " + quizStreak, WIN_W / 2, 520, new Font("SansSerif", Font.BOLD, 16), new Color(0, 235, 220));
+        drawCenteredText(g2, verdict, WIN_W / 2, 582, new Font("SansSerif", Font.BOLD, 14), verdictCol);
+
+        drawButton(g2, new Rectangle(35, 670, 470, 72), "ПРОЙТИ ЭТУ ТЕМУ ЕЩЁ РАЗ", new Color(35, 145, 78));
+        drawButton(g2, new Rectangle(35, 760, 470, 72), "ВЫБРАТЬ ДРУГУЮ ТЕМУ", new Color(48, 92, 165));
+        drawButton(g2, new Rectangle(35, 850, 470, 65), "ВЕРНУТЬСЯ В ГОРОД", new Color(65, 75, 92));
+    }
+
+const ROW_H = 104, LIST_Y = 170;
+let demolishIdx = -1;
+function demolishRefund(b) { let s = BUILD[b.t].c; for (let l = 1; l < b.l; l++) s += BUILD[b.t].c * 0.9 * Math.pow(1.7, l - 1); return Math.round(s * 0.5 / 5) * 5; }
+function shopRows() { if (state === ScreenState.PRODUCTION) return prodRows().length; return shopTab === 0 ? BUILD.length : buildings.length; }
+function shopMaxScroll() { return Math.max(0, shopRows() * ROW_H + 8 - 680); }
+function buildCost(t) { return Math.round(BUILD[t].c * Math.pow(1.28, buildings.filter(b => b.t === t).length) / 5) * 5; }
+function upgradeCost(b) { return Math.round(BUILD[b.t].c * 0.95 * Math.pow(1.85, b.l - 1) / 5) * 5; }
+function drawPreview(g2, t, x, y) {
+        const c = g2.ctx, B = BUILD[t], sc = Math.min(76 / B.w, 70 / B.h);
+        g2.setPaint(new GradientPaint(0, y, new Color(150, 205, 245), 0, y + 80, new Color(214, 240, 255)));
+        g2.fillRoundRect(x, y, 84, 80, 12, 12);
+        c.save(); c.beginPath(); c.rect(x, y, 84, 80); c.clip(); c.translate(x + 42, y + 74); c.scale(sc, sc); B.draw(g2, 0, 0); c.restore();
+    }
+function renderShopScreen(g2) {
+        drawButton(g2, new Rectangle(30, 108, 238, 44), "ПОСТРОИТЬ", shopTab === 0 ? new Color(35, 145, 78) : new Color(55, 65, 80));
+        drawButton(g2, new Rectangle(272, 108, 238, 44), "УЛУЧШИТЬ", shopTab === 1 ? new Color(45, 95, 165) : new Color(55, 65, 80));
+        const c = g2.ctx;
+        c.save(); c.beginPath(); c.rect(0, 162, WIN_W, 692); c.clip();
+        const n = shopRows();
+        if (shopTab === 1 && n === 0) {
+            drawCenteredText(g2, "Пока нечего улучшать", WIN_W / 2, 320, new Font("SansSerif", Font.BOLD, 22), Color.WHITE);
+            drawCenteredText(g2, "Постройте первый дом на вкладке «Построить»", WIN_W / 2, 354, new Font("SansSerif", Font.PLAIN, 14), new Color(200, 215, 230));
+        }
+        for (let i = 0; i < n; i++) {
+            const y = LIST_Y + i * ROW_H - shopScroll;
+            if (y + 96 < 162 || y > 854) continue;
+            let t, ok, l1, l2, l3;
+            if (shopTab === 0) {
+                t = SHOP_ORDER[i]; const cost = buildCost(t), free = buildings.length < SLOTS; ok = free && tokens >= cost;
+                l1 = BUILD[t].n; l2 = "+" + fmt(BUILD[t].i) + "/сек • построено: " + buildings.filter(b => b.t === t).length;
+                l3 = free ? "Цена: " + fmt(cost) + " BYN" : "Нет свободных участков";
+            } else {
+                const b = buildings[i]; t = b.t; const max = b.l >= MAX_LEVEL; ok = !max && tokens >= upgradeCost(b);
+                l1 = BUILD[t].n + " • уровень " + b.l + " из " + MAX_LEVEL;
+                l2 = "Доход: +" + fmt(BUILD[t].i * b.l) + (max ? "/сек" : " → +" + fmt(BUILD[t].i * (b.l + 1)) + "/сек");
+                l3 = max ? "МАКСИМАЛЬНЫЙ УРОВЕНЬ" : "Улучшить: " + fmt(upgradeCost(b)) + " BYN";
+            }
+            const rr = new RoundRectangle2D(30, y, 480, 96, 16, 16);
+            g2.setColor(ok ? new Color(34, 112, 76) : new Color(40, 52, 70)); g2.fill(rr);
+            g2.setColor(ok ? new Color(120, 235, 160, 200) : new Color(255, 255, 255, 50)); g2.setStroke(new BasicStroke(2)); g2.draw(rr);
+            if (shopTab === 1) {
+                const armed = demolishIdx === i;
+                g2.setColor(armed ? new Color(220, 40, 50) : new Color(120, 40, 46)); g2.fillRoundRect(404, y + 58, 96, 30, 10, 10);
+                drawCenteredText(g2, armed ? "ТОЧНО?" : "СНЕСТИ", 452, y + 78, new Font("SansSerif", Font.BOLD, 13), Color.WHITE);
+            }
+            drawPreview(g2, t, 40, y + 8);
+            g2.setColor(Color.WHITE); g2.setFont(new Font("SansSerif", Font.BOLD, 16)); g2.drawString(l1, 136, y + 28);
+            g2.setColor(new Color(210, 224, 236)); g2.setFont(new Font("SansSerif", Font.PLAIN, 13)); g2.drawString(l2, 136, y + 52);
+            g2.setColor(ok ? new Color(255, 230, 90) : new Color(170, 180, 192)); g2.setFont(new Font("SansSerif", Font.BOLD, 15)); g2.drawString(l3, 136, y + 78);
+        }
+        c.restore();
+        const mx = shopMaxScroll();
+        if (mx > 0) { g2.setColor(new Color(255, 255, 255, 70)); g2.fillRoundRect(520, 170 + (680 - 120) * shopScroll / mx, 5, 120, 4, 4); }
+        drawButton(g2, new Rectangle(20, 865, 500, 65), "ВЕРНУТЬСЯ В ГОРОД", new Color(65, 75, 92));
+    }
+
+function renderSettingsScreen(g2) {
+        drawCenteredText(g2, "НАСТРОЙКИ", WIN_W / 2, 150, new Font("SansSerif", Font.BOLD, 28), new Color(255, 225, 80));
+        drawButton(g2, new Rectangle(35, 200, 470, 70), bgMusicEnabled ? "♪ МУЗЫКА: ВКЛ" : "♪ МУЗЫКА: ВЫКЛ", bgMusicEnabled ? new Color(42, 92, 148) : new Color(62, 68, 78));
+        drawButton(g2, new Rectangle(35, 290, 470, 70), sfxEnabled ? "ЗВУК КЛИКА: ВКЛ" : "ЗВУК КЛИКА: ВЫКЛ", sfxEnabled ? new Color(58, 118, 92) : new Color(62, 68, 78));
+        drawButton(g2, new Rectangle(35, 420, 470, 70), resetArm > 0 ? "НАЖМИТЕ ЕЩЁ РАЗ — ВСЁ БУДЕТ УДАЛЕНО" : "СБРОСИТЬ ПРОГРЕСС", new Color(200, 36, 46));
+        drawCenteredText(g2, "Город, дома и деньги будут удалены без возврата", WIN_W / 2, 516, new Font("SansSerif", Font.PLAIN, 13), new Color(200, 215, 230));
+        drawButton(g2, new Rectangle(20, 865, 500, 65), "ВЕРНУТЬСЯ В ГОРОД", new Color(65, 75, 92));
+    }
+
+function drawButton(g2, rect, label, fill) {
+        const r = (c, k) => new Color(Math.min(255, c.r + (255 - c.r) * k) | 0, Math.min(255, c.g + (255 - c.g) * k) | 0, Math.min(255, c.b + (255 - c.b) * k) | 0, c.a);
+        g2.setColor(new Color(0, 0, 0, 80));
+        g2.fill(new RoundRectangle2D(rect.x, rect.y + 4, rect.width, rect.height, 16, 16));
+        let rr = new RoundRectangle2D(rect.x, rect.y, rect.width, rect.height, 16, 16);
+        g2.setPaint(new GradientPaint(0, rect.y, r(fill, 0.22), 0, rect.y + rect.height, fill.darker()));
+        g2.fill(rr);
+        g2.setColor(new Color(255, 255, 255, 90));
+        g2.setStroke(new BasicStroke(2));
+        g2.draw(rr);
+        if (label.length > 0) {
+            let size = 18;
+            g2.setFont(new Font("SansSerif", Font.BOLD, size));
+            while (size > 10 && g2.getFontMetrics().stringWidth(label) > rect.width - 18) { size--; g2.setFont(new Font("SansSerif", Font.BOLD, size)); }
+            drawCenteredText(g2, label, rect.x + rect.width / 2, rect.y + rect.height / 2 + size * 0.38, new Font("SansSerif", Font.BOLD, size), Color.WHITE);
+        }
+    }
+
+function drawCenteredText(g2, text, cx, y, font, col) {
+        g2.setFont(font);
+        g2.setColor(col);
+        let fm = g2.getFontMetrics();
+        g2.drawString(text, cx - fm.stringWidth(text) / 2, y);
+    }
+
+function drawRightText(g2, text, rightX, y, font, col) {
+        g2.setFont(font);
+        g2.setColor(col);
+        let fm = g2.getFontMetrics();
+        g2.drawString(text, rightX - fm.stringWidth(text), y);
+    }
+
+function handleQuizSelectClick(mx, my) {
+        if (new Rectangle(20, 860, 500, 65).contains(mx, my)) {
+            playClickSound(true);
+            state = ScreenState.CITY_VIEW;
+            return;
+        }
+        let cats = Object.values(Category);
+        for (let i = 0; i < cats.length; i++) {
+            if (new Rectangle(35, 220 + i * 205, 470, 175).contains(mx, my)) {
+                playClickSound(true);
+                startQuiz(cats[i]);
+                return;
+            }
+        }
+    }
+
+function handleQuizPlayClick(mx, my) {
+        if (new Rectangle(20, 875, 500, 55).contains(mx, my)) {
+            playClickSound(true);
+            state = ScreenState.QUIZ_SELECT;
+            return;
+        }
+
+        if (selectedAnswer != -1) return;
+
+        for (let i = 0; i < 4; i++) {
+            if (new Rectangle(30, 540 + i * 78, 480, 66).contains(mx, my)) {
+                selectedAnswer = i;
+                answerFeedbackTimer = 1.25;
+                if (i == currentCorrectIndex) {
+                    sessionCorrectCount++;
+                    quizStreak++;
+                    let reward = 220 + quizStreak * 40 + Math.min(8000, getPassiveYield() * 8);
+                    reward = Math.max(0, Math.min(reward, QUIZ_CAP - quizEarned)); quizEarned += reward;
+                    tokens += reward;
+                    sessionEarnedTokens += reward;
+                    playClickSound(true);
+                    floatingTexts.push(new FloatingText(WIN_W / 2 - 75, 500, reward > 0 ? "+" + reward + " BYN!" : "Лимит наград за квизы исчерпан", new Color(110, 245, 150)));
+                } else {
+                    quizStreak = 0;
+                    playClickSound(false);
+                }
+                saveProgress();
+                return;
+            }
+        }
+    }
+
+function handleQuizSummaryClick(mx, my) {
+        if (new Rectangle(35, 670, 470, 72).contains(mx, my)) {
+            playClickSound(true);
+            startQuiz(currentQuizCategory);
+            return;
+        }
+        if (new Rectangle(35, 760, 470, 72).contains(mx, my)) {
+            playClickSound(true);
+            state = ScreenState.QUIZ_SELECT;
+            return;
+        }
+        if (new Rectangle(35, 850, 470, 65).contains(mx, my)) {
+            playClickSound(true);
+            state = ScreenState.CITY_VIEW;
+        }
+    }
+
+function toast(text, col) { floatingTexts.push(new FloatingText(WIN_W / 2 - 110, 190, text, col || new Color(255, 230, 90))); }
+function focusSlot(i) { camTarget = clamp(slotX(i) - WIN_W / 2, 0, WORLD_W - WIN_W); cityBounce = 1.0; }
+function handleSettingsClick(mx, my) {
+        if (new Rectangle(20, 865, 500, 65).contains(mx, my)) { playClickSound(true); resetArm = 0; state = ScreenState.CITY_VIEW; return; }
+        if (new Rectangle(35, 200, 470, 70).contains(mx, my)) {
+            bgMusicEnabled = !bgMusicEnabled; playClickSound(true);
+            if (bgMusicEnabled) startBackgroundMusicLoop(); else stopCurrentBgTrack();
+            saveProgress(); return;
+        }
+        if (new Rectangle(35, 290, 470, 70).contains(mx, my)) { sfxEnabled = !sfxEnabled; if (sfxEnabled) playClickSound(true); saveProgress(); return; }
+        if (new Rectangle(35, 420, 470, 70).contains(mx, my)) {
+            playClickSound(true);
+            if (resetArm > 0) { resetArm = 0; resetProgress(); } else resetArm = 3;
+        }
+    }
+function handleShopClick(mx, my) {
+        if (new Rectangle(20, 865, 500, 65).contains(mx, my)) { playClickSound(true); demolishIdx = -1; state = ScreenState.CITY_VIEW; return; }
+        if (new Rectangle(30, 108, 238, 44).contains(mx, my)) { playClickSound(true); shopTab = 0; shopScroll = 0; demolishIdx = -1; return; }
+        if (new Rectangle(272, 108, 238, 44).contains(mx, my)) { playClickSound(true); shopTab = 1; shopScroll = 0; demolishIdx = -1; return; }
+        if (my < 162 || my > 854 || mx < 30 || mx > 510) return;
+        const rel = my - LIST_Y + shopScroll, idx = Math.floor(rel / ROW_H);
+        if (rel < 0 || rel % ROW_H > 96 || idx >= shopRows()) return;
+        if (shopTab === 0) {
+            if (buildings.length >= SLOTS) { toast("Нет свободных участков!", new Color(255, 150, 120)); return; }
+            const bt = SHOP_ORDER[idx], cost = buildCost(bt);
+            if (tokens < cost) { toast("Не хватает BYN", new Color(255, 150, 120)); return; }
+            tokens -= cost; buildings.push({ t: bt, l: 1 }); recalc(); focusSlot(buildings.length - 1);
+            playClickSound(true); toast("Построено: " + BUILD[bt].n, new Color(110, 245, 150)); saveProgress();
+        } else {
+            const b = buildings[idx];
+            if (mx >= 404 && rel % ROW_H >= 58) {
+                if (demolishIdx !== idx) { demolishIdx = idx; playClickSound(true); toast("Снести за +" + fmt(demolishRefund(b)) + " BYN? Нажмите ещё раз", new Color(255, 170, 130)); return; }
+                const refund = demolishRefund(b);
+                buildings.splice(idx, 1); tokens += refund; demolishIdx = -1; recalc();
+                playClickSound(true); toast("Снесено: " + BUILD[b.t].n + " (+" + fmt(refund) + " BYN)", new Color(255, 190, 120)); saveProgress(); return;
+            }
+            demolishIdx = -1;
+            if (b.l >= MAX_LEVEL) return;
+            const cost = upgradeCost(b);
+            if (tokens < cost) { toast("Не хватает BYN", new Color(255, 150, 120)); return; }
+            tokens -= cost; b.l++; focusSlot(idx);
+            playClickSound(true); toast(BUILD[b.t].n + ": уровень " + b.l, new Color(0, 245, 225)); saveProgress();
+        }
+    }
+
+function getClickYield() { let s = 1; for (const b of buildings) s += Math.ceil(BUILD[b.t].i * b.l * 0.45); return s; }
+function getPassiveYield() {
+  let sum = 0;
+  for (const b of buildings) sum += BUILD[b.t].i * b.l;
+  // мягкое замедление на поздних этапах
+  if (sum > 50000) sum = 50000 + Math.floor((sum - 50000) * 0.55);
+  if (sum > 150000) sum = 150000 + Math.floor((sum - 150000) * 0.35);
+  return sum;
+}
+
+function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+    }
+
+function drawWrappedText(g2, text, x, y, maxWidth, font, col) {
+  g2.setFont(font); g2.setColor(col);
+  const fm = g2.getFontMetrics(), lineHeight = fm.getHeight();
+  let curY = y;
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const word of paragraph.split(' ')) {
+      const test = line.length === 0 ? word : line + ' ' + word;
+      if (fm.stringWidth(test) > maxWidth && line.length > 0) { g2.drawString(line, x, curY); curY += lineHeight; line = word; }
+      else line = test;
+    }
+    if (line.length > 0) { g2.drawString(line, x, curY); curY += lineHeight; }
+  }
+}
+
+function paintComponent(g2) {
+  if (state === ScreenState.NAMING_TOWN) {
+    renderNamingScreen(g2);
+  } else {
+    renderBelarusCity(g2);
+    if (state === ScreenState.CITY_VIEW) {
+      renderCityHUD(g2);
+    } else {
+      g2.setColor(new Color(12, 18, 28, 228));
+      g2.fillRect(0, 0, WIN_W, WIN_H);
+      renderTopBar(g2);
+      if (state === ScreenState.QUIZ_SELECT) renderQuizSelectScreen(g2);
+      else if (state === ScreenState.QUIZ_PLAY) renderQuizPlayScreen(g2);
+      else if (state === ScreenState.QUIZ_SUMMARY) renderQuizSummaryScreen(g2);
+      else if (state === ScreenState.SHOP) renderShopScreen(g2);
+      else if (state === ScreenState.PRODUCTION) renderProdScreen(g2);
+      else if (state === ScreenState.SETTINGS) renderSettingsScreen(g2);
+    }
+  }
+  if (eraBanner > 0 && state === ScreenState.CITY_VIEW) {
+    const al = Math.min(1, eraBanner, (3.6 - eraBanner) * 4);
+    g2.setColor(new Color(10, 16, 28, Math.trunc(215 * al)));
+    g2.fill(new RoundRectangle2D(40, 330, 460, 96, 22, 22));
+    g2.setColor(new Color(255, 205, 50, Math.trunc(255 * al)));
+    g2.setStroke(new BasicStroke(3));
+    g2.draw(new RoundRectangle2D(40, 330, 460, 96, 22, 22));
+    drawCenteredText(g2, "НОВАЯ СТУПЕНЬ " + cityLevel + " ИЗ " + MAX_LEVEL, WIN_W / 2, 366, new Font("SansSerif", Font.BOLD, 15), new Color(0, 235, 220, Math.trunc(255 * al)));
+    drawCenteredText(g2, ERA_NAMES[cityLevel], WIN_W / 2, 406, new Font("SansSerif", Font.BOLD, 28), new Color(255, 230, 90, Math.trunc(255 * al)));
+  }
+  for (const ft of floatingTexts) {
+    const a = Math.max(0, Math.min(255, Math.trunc(ft.alpha)));
+    const base = ft.color || new Color(255, 230, 50);
+    g2.setColor(new Color(base.r, base.g, base.b, a));
+    g2.setFont(new Font('SansSerif', Font.BOLD, 24));
+    g2.drawString(ft.text, ft.x, ft.y);
+  }
+}
+
+function update(dt) {
+  animTime += dt;
+  if (state !== ScreenState.NAMING_TOWN) { tickProduction(dt); updateNpcs(dt); }
+  passiveTimer += dt;
+  if (passiveTimer >= 1.0 && state !== ScreenState.NAMING_TOWN) {
+    passiveTimer -= 1.0;
+    const inc = getPassiveYield();
+    if (inc > 0) tokens += inc;
+  }
+  saveTimer += dt;
+  if (saveTimer >= 5.0 && state !== ScreenState.NAMING_TOWN) { saveTimer = 0; saveProgress(); }
+  if (state === ScreenState.CITY_VIEW && pendingEra) { pendingEra = false; eraBanner = 3.6; }
+  if (eraBanner > 0) eraBanner -= dt;
+  if (camTarget !== null && !isDragging) { cameraX += (camTarget - cameraX) * Math.min(1, dt * 5); if (Math.abs(camTarget - cameraX) < 1) camTarget = null; }
+  if (resetArm > 0) resetArm -= dt;
+  if (cityBounce > 0) cityBounce = Math.max(0, cityBounce - dt * 4.5);
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y += ft.vy * dt; ft.alpha -= 210 * dt;
+    if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+  }
+  if (state === ScreenState.QUIZ_PLAY && selectedAnswer !== -1) {
+    answerFeedbackTimer -= dt;
+    if (answerFeedbackTimer <= 0) nextQuestion();
+  }
+}
+
+// ================= Ввод (мышь / палец) =================
+function foundTown() {
+  if (townName.trim() === '') townName = 'Беларусь-Град';
+  state = ScreenState.CITY_VIEW;
+  saveProgress();
+  nameInput.blur();
+}
+function mousePressed(mx, my) {
+  if (state === ScreenState.NAMING_TOWN) {
+    if (new Rectangle(110, 520, 320, 65).contains(mx, my)) { playClickSound(true); foundTown(); }
+    return;
+  }
+  if (state === ScreenState.CITY_VIEW) {
+    if (new Rectangle(20, 106, 56, 44).contains(mx, my)) { playClickSound(true); state = ScreenState.SETTINGS; return; }
+    if (new Rectangle(WIN_W - 145, 130, 130, 60).contains(mx, my)) { playClickSound(false); state = ScreenState.QUIZ_SELECT; return; }
+    if (new Rectangle(WIN_W - 145, 205, 130, 60).contains(mx, my)) { playClickSound(false); shopScroll = 0; state = ScreenState.SHOP; return; }
+    if (new Rectangle(WIN_W - 145, 280, 130, 60).contains(mx, my)) { playClickSound(false); enterProd(); return; }
+    isDragging = true; dragStartX = mx; dragStartY = my; camStartX = cameraX; totalDragDist = 0; camTarget = null;
+  } else if (state === ScreenState.SHOP || state === ScreenState.PRODUCTION) {
+    isDragging = true; dragStartX = mx; dragStartY = my; shopScrollStart = shopScroll; totalDragDist = 0;
+  } else if (state === ScreenState.QUIZ_SELECT) handleQuizSelectClick(mx, my);
+  else if (state === ScreenState.QUIZ_PLAY) handleQuizPlayClick(mx, my);
+  else if (state === ScreenState.QUIZ_SUMMARY) handleQuizSummaryClick(mx, my);
+  else if (state === ScreenState.SETTINGS) handleSettingsClick(mx, my);
+}
+function mouseDragged(mx, my) {
+  if (!isDragging) return;
+  if (state === ScreenState.CITY_VIEW) {
+    const dx = mx - dragStartX;
+    totalDragDist = Math.max(totalDragDist, Math.abs(dx));
+    cameraX = clamp(camStartX - dx, 0, WORLD_W - WIN_W);
+  } else if (state === ScreenState.SHOP || state === ScreenState.PRODUCTION) {
+    const dy = my - dragStartY;
+    totalDragDist = Math.max(totalDragDist, Math.abs(dy), Math.abs(mx - dragStartX));
+    shopScroll = clamp(shopScrollStart - dy, 0, shopMaxScroll());
+  }
+}
+function mouseReleased(mx, my) {
+  if (isDragging && state === ScreenState.CITY_VIEW) {
+    if (totalDragDist < 10 && my > 145) {
+      const earned = getClickYield();
+      tokens += earned; cityBounce = 1.0;
+      playClickSound(false);
+      floatingTexts.push(new FloatingText(mx, my, '+' + fmt(earned) + ' BYN', new Color(255, 230, 50)));
+    }
+  } else if (isDragging && state === ScreenState.SHOP && totalDragDist < 10) handleShopClick(mx, my);
+  else if (isDragging && state === ScreenState.PRODUCTION && totalDragDist < 10) handleProdClick(mx, my);
+  isDragging = false;
+}
+
+// ================= Запуск =================
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('game');
+const nameInput = document.getElementById('nameInput');
+const ctx = canvas.getContext('2d');
+const g2 = new Graphics2D(ctx);
+
+function resize() {
+  const s = Math.min(window.innerWidth / WIN_W, window.innerHeight / WIN_H);
+  const cssW = Math.floor(WIN_W * s), cssH = Math.floor(WIN_H * s), dpr = window.devicePixelRatio || 1;
+  stage.style.width = cssW + 'px'; stage.style.height = cssH + 'px';
+  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+resize();
+
+function toGame(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left) * WIN_W / r.width, (e.clientY - r.top) * WIN_H / r.height];
+}
+let activePointer = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (activePointer !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  activePointer = e.pointerId;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+  ensureAudio();
+  if (bgMusicEnabled && bgAudio.paused) startBackgroundMusicLoop();
+  const [mx, my] = toGame(e); mousePressed(mx, my);
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => { if (e.pointerId === activePointer) { const p = toGame(e); mouseDragged(p[0], p[1]); } });
+canvas.addEventListener('pointerup', (e) => {
+  if (e.pointerId !== activePointer) return;
+  activePointer = null; const [mx, my] = toGame(e); mouseReleased(mx, my);
+});
+canvas.addEventListener('pointercancel', (e) => { if (e.pointerId === activePointer) { activePointer = null; isDragging = false; } });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+nameInput.addEventListener('input', () => { townName = nameInput.value; });
+nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); foundTown(); } });
+nameInput.addEventListener('pointerdown', () => { ensureAudio(); if (bgMusicEnabled && bgAudio.paused) startBackgroundMusicLoop(); });
+
+if (loadProgress()) state = ScreenState.CITY_VIEW;
+nameInput.value = townName;
+startBackgroundMusicLoop();
+if (state === ScreenState.NAMING_TOWN) nameInput.focus();
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt);
+  const sx = canvas.width / WIN_W, sy = canvas.height / WIN_H;
+  ctx.setTransform(sx, 0, 0, sy, 0, 0);
+  g2.reset();
+  ctx.fillStyle = '#12181f'; ctx.fillRect(0, 0, WIN_W, WIN_H);
+  paintComponent(g2);
+  const showInput = state === ScreenState.NAMING_TOWN;
+  if (nameInput.style.display !== (showInput ? 'block' : 'none')) nameInput.style.display = showInput ? 'block' : 'none';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+}
+
+</script>
+</body>
+</html>
